@@ -1,5 +1,6 @@
 // The thirteen major keys around the circle of fifths (F♯ and G♭ are both listed),
-// spelled from the order of sharps and flats, with their seven diatonic triads.
+// spelled from the order of sharps and flats, with their seven diatonic triads, and
+// the checks the quiz runs on typed answers.
 
 /** The order in which sharps and flats join a key signature. */
 export const SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
@@ -54,4 +55,37 @@ export const WEDGES = Array.from({ length: 12 }, (_, pos) =>
 export function signatureText(key) {
   if (key.count === 0) return 'no sharps or flats';
   return `${key.count} ${key.kind}${key.count === 1 ? '' : 's'}`;
+}
+
+/* ---------- checking typed answers ---------- */
+
+/** Every way of typing a triad's quality, already lowercased, and the suffix it stands for. */
+const QUALITY = new Map([
+  ['', ''], ['maj', ''], ['major', ''],
+  ['m', 'm'], ['min', 'm'], ['minor', 'm'], ['-', 'm'],
+  ['dim', '°'], ['diminished', '°'], ['°', '°'], ['º', '°'], ['o', '°'],
+]);
+
+/** Reduce a typed chord to one lowercase spelling, so "F#MIN", "f♯m" and "F# minor" all
+ *  come out as "f♯m". The first letter is always the root, so a following "b" is a flat.
+ *  Null when the text is not a major, minor or diminished triad. */
+export function normalizeChord(text) {
+  const s = String(text).toLowerCase().replace(/\s+/g, '').replace(/#/g, '♯');
+  const m = /^([a-g])(♯|♭|b)?(.*)$/.exec(s);
+  if (!m || !QUALITY.has(m[3])) return null;
+  return m[1] + (m[2] === 'b' ? '♭' : m[2] || '') + QUALITY.get(m[3]);
+}
+
+/** Does the typed chord name the same chord, spelled the same way, as the answer? */
+export function sameChord(typed, answer) {
+  const t = normalizeChord(typed);
+  return t !== null && t === normalizeChord(answer);
+}
+
+/** Does a typed count plus a chosen kind ('sharp', 'flat' or null) match the key's
+ *  signature? With nothing in the signature, only the 0 matters. */
+export function sameSignature(key, count, kind) {
+  const s = String(count).trim();
+  if (!/^\d+$/.test(s) || Number(s) !== key.count) return false;
+  return key.count === 0 || kind === key.kind;
 }

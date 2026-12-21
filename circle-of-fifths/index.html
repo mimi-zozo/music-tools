@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="The circle of fifths, the order of sharps and flats, and the seven chords of every major key.">
+<meta name="description" content="The circle of fifths, the order of sharps and flats, and the seven chords of every major key, with a quiz on key signatures and chords.">
 <title>Circle of Fifths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: one centred column. The circle, then the order of sharps and flats, then the chord table. */
+/* Layout: one centred column under a dark bar that switches between Learn and Quiz.
+   Learn: the circle, then the order of sharps and flats, then the chord table.
+   Quiz: one card; typed answers sit in a row of boxes with a row of covered answers beneath. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --gold:#E8B321; --gold-ink:#1A1400; --gold-text:#8A5F00; --gold-soft:rgba(232,179,33,.24);
   --disc:#121318; --disc-gold:#F7C948; --tab:#CBD0D9; --tab-ink:#14171C;
   --stripe:rgba(20,23,28,.045);
+  --bar-bg:#17191E; --bar-fg:#F2F3F5; --bar-dim:#8E95A3; --bar-line:rgba(255,255,255,.14);
+  --field:#FFFFFF; --cover-a:#D3D7DE; --cover-b:#C3C8D1;
+  --ok:#1E8A6E; --ok-soft:rgba(30,138,110,.13); --bad:#D43C3C;
   --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
   --body:"IBM Plex Sans",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -24,12 +29,18 @@
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --gold:#F2C14E; --gold-ink:#1A1400; --gold-text:#F2C14E; --gold-soft:rgba(242,193,78,.16);
   --disc:#1C2027; --disc-gold:#F7C948; --tab:#2A2F38; --tab-ink:#ECEEF2;
-  --stripe:rgba(255,255,255,.035); color-scheme:dark}}
+  --stripe:rgba(255,255,255,.035);
+  --bar-bg:#1C2027; --bar-fg:#F2F3F5; --bar-dim:#7D8594; --bar-line:rgba(255,255,255,.12);
+  --field:#0F1114; --cover-a:#2A2F38; --cover-b:#20242C;
+  --ok:#3FC9A3; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --gold:#F2C14E; --gold-ink:#1A1400; --gold-text:#F2C14E; --gold-soft:rgba(242,193,78,.16);
   --disc:#1C2027; --disc-gold:#F7C948; --tab:#2A2F38; --tab-ink:#ECEEF2;
-  --stripe:rgba(255,255,255,.035); color-scheme:dark}
+  --stripe:rgba(255,255,255,.035);
+  --bar-bg:#1C2027; --bar-fg:#F2F3F5; --bar-dim:#7D8594; --bar-line:rgba(255,255,255,.12);
+  --field:#0F1114; --cover-a:#2A2F38; --cover-b:#20242C;
+  --ok:#3FC9A3; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
@@ -40,6 +51,22 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 h2{font:700 24px/1.1 var(--display);margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:15px;margin:0 0 14px}
 #learn{display:flex;flex-direction:column;gap:36px}
+
+/* mode bar: Learn / Quiz, and the quiz settings */
+.bar{background:var(--bar-bg);color:var(--bar-fg);border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:28px}
+.modes{display:flex;gap:4px;background:var(--bar-line);border-radius:11px;padding:4px}
+.modes button{font:700 16px var(--display);padding:8px 22px;border-radius:8px;border:0;background:transparent;color:var(--bar-fg);cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--disc-gold);color:#1A1400}
+.modes button:focus-visible{outline:2px solid var(--disc-gold);outline-offset:2px}
+.settings{display:flex;flex-wrap:wrap;gap:10px 26px;margin-left:auto}
+.switch{position:relative;display:flex;align-items:center;gap:10px;cursor:pointer;font:700 15px/1.2 var(--display)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch i{flex:none;position:relative;width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .15s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;transition:transform .15s}
+.switch input:checked + i{background:var(--disc-gold)}
+.switch input:checked + i::after{transform:translateX(16px);background:#1A1400}
+.switch input:focus-visible + i{outline:2px solid var(--disc-gold);outline-offset:2px}
+.switch small{display:block;font:400 12px/1.3 var(--mono);color:var(--bar-dim);margin-top:2px}
 
 /* the circle */
 .circle{max-width:640px;margin:0 auto}
@@ -94,7 +121,62 @@ tbody tr:hover{background:var(--gold-soft)}
 tbody tr.on{background:var(--gold-soft);box-shadow:inset 4px 0 0 var(--gold)}
 tfoot th,tfoot td{border-bottom:0;font:500 13px var(--mono);color:var(--muted)}
 tfoot th{font:500 13px var(--body);font-style:italic}
-footer{margin-top:40px;font-size:13px;color:var(--muted)}
+
+/* quiz card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:26px}
+.prompt{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.eyebrow{display:block;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.prompt h2{font:700 clamp(34px,6vw,52px)/1 var(--display);margin:0;letter-spacing:-.02em}
+.prompt .num{color:var(--gold-text)}
+.hint{font:500 13px/1 var(--mono);padding:9px 14px;border-radius:999px;border:1px dashed var(--muted);background:transparent;color:var(--ink);cursor:help}
+.hint:hover,.hint[aria-expanded="true"]{border-color:var(--gold-text);color:var(--gold-text)}
+.hint:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hintpop{position:absolute;z-index:20;width:min(460px,calc(100vw - 24px));padding:8px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 20px 44px -14px rgba(0,0,0,.5);pointer-events:none}
+.q{min-width:0}
+.qlabel{font:700 18px/1.2 var(--display);margin-bottom:8px}
+.accepted{margin:0 0 14px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.accepted b{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.accepted kbd{font:600 13px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:3px}
+
+/* answer boxes on top, covered answers beneath, column for column */
+.gridwrap{overflow-x:auto;margin:-4px;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(60px,1fr));gap:8px;min-width:calc(var(--cols) * 60px + (var(--cols) - 1) * 8px)}
+.grid.single{max-width:220px}
+.deg{font:600 13px/1 var(--mono);color:var(--muted);text-align:center}
+.box{width:100%;min-width:0;height:52px;padding:0 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 18px var(--mono);text-align:center}
+.box:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.box.ok{border-color:var(--ok)}
+.ans{position:relative;overflow:hidden;height:52px;padding:0 6px;border-radius:10px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;
+  font:700 19px/1.15 var(--display);background:repeating-linear-gradient(135deg,var(--cover-a) 0 7px,var(--cover-b) 7px 14px)}
+.ans.open{background:var(--ok-soft);border-color:var(--ok)}
+.ans::after{content:"";position:absolute;inset:0;background:var(--bad);opacity:0;pointer-events:none}
+.ans.wrong{border-color:var(--bad)}
+.ans.wrong::after{animation:flash .9s ease-in-out}
+@keyframes flash{0%,50%{opacity:.9}25%,75%,100%{opacity:0}}
+@keyframes flash-still{0%,85%{opacity:.7}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ans.wrong::after{animation:flash-still .9s linear}.switch i,.switch i::after{transition:none}}
+
+/* the key-signature answer: a count and a sharps/flats choice over one covered answer */
+.sig{display:grid;gap:8px;width:min(100%,340px)}
+.sigin{display:flex;gap:8px}
+.sigin .box{flex:none;width:64px}
+.seg{flex:1;display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
+.seg label{position:relative;flex:1;display:flex;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{flex:1;display:flex;align-items:center;justify-content:center;font:700 16px var(--display);white-space:nowrap}
+.seg label + label span{border-left:1.5px solid var(--line)}
+.seg input:checked + span{background:var(--gold);color:var(--gold-ink)}
+.seg input:focus-visible + span{outline:2px solid var(--gold);outline-offset:-4px}
+.sig .ans{font-size:16px}
+
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.actions button{font:700 16px var(--display);padding:11px 24px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.actions .primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.actions button:hover{border-color:var(--gold-text)}
+.actions button:focus-visible{outline:2px solid var(--gold-text);outline-offset:2px}
+.status{font-size:15px;color:var(--muted)}
+.status.ok{color:var(--ok);font-weight:500}
+@media (max-width:560px){.card{padding:18px 16px}.settings{margin-left:0}}
 </style>
 <style>html{scrollbar-gutter:stable}.sitenav{box-sizing:border-box;width:100%;height:48px;margin:0;padding:0 16px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}.sitenav a{color:inherit;opacity:.6;text-decoration:none;white-space:nowrap}.sitenav a:hover,.sitenav a[aria-current]{opacity:1}.sitenav span{opacity:.35}</style>
 </head>
@@ -105,21 +187,73 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
     <h1><small>Key signatures and the chords of every major key</small>Circle of fifths</h1>
   </header>
 
-  <main id="learn">
-    <section>
-      <div class="circle" id="circle"></div>
-      <p class="picked" id="picked" aria-live="polite"></p>
-    </section>
+  <div class="bar">
+    <div class="modes" role="group" aria-label="Mode">
+      <button type="button" id="mode-learn" aria-pressed="true">Learn</button>
+      <button type="button" id="mode-quiz" aria-pressed="false">Quiz</button>
+    </div>
+    <div class="settings" id="settings" role="group" aria-label="Quiz settings" hidden>
+      <label class="switch"><input type="checkbox" id="opt-all"><i></i><span>All keys<small>adds B♭ E♭ A♭ D♭ G♭ F♯</small></span></label>
+      <label class="switch"><input type="checkbox" id="opt-random"><i></i><span>Random<small>one chord at a time</small></span></label>
+    </div>
+  </div>
 
-    <section class="orders" id="orders" aria-label="Order of sharps and flats"></section>
+  <main>
+    <div id="learn">
+      <section>
+        <div class="circle" id="circle"></div>
+        <p class="picked" id="picked" aria-live="polite"></p>
+      </section>
 
-    <section>
-      <h2>Chords in every major key</h2>
-      <p class="sub">Pick a key on the circle or a row here; the outline on the circle wraps the same seven chords.</p>
-      <div class="tablewrap"><table id="chords"></table></div>
-    </section>
+      <section class="orders" id="orders" aria-label="Order of sharps and flats"></section>
+
+      <section>
+        <h2>Chords in every major key</h2>
+        <p class="sub">Pick a key on the circle or a row here; the outline on the circle wraps the same seven chords.</p>
+        <div class="tablewrap"><table id="chords"></table></div>
+      </section>
+    </div>
+
+    <div id="quiz" hidden>
+      <form class="card" id="card" autocomplete="off" novalidate>
+        <div class="prompt">
+          <div>
+            <span class="eyebrow" id="eyebrow">Key</span>
+            <h2 id="prompt"></h2>
+          </div>
+          <button type="button" class="hint" id="hint" aria-expanded="false" aria-controls="hintpop">Hint: circle of fifths</button>
+        </div>
+
+        <div class="q" id="sigq">
+          <div class="qlabel">How many sharps or flats?</div>
+          <div class="sig">
+            <div class="sigin">
+              <input class="box" id="sig-n" type="text" inputmode="numeric" maxlength="1" aria-label="Number of sharps or flats" enterkeyhint="go">
+              <div class="seg" role="radiogroup" aria-label="Sharps or flats">
+                <label><input type="radio" name="kind" value="sharp"><span>♯ sharps</span></label>
+                <label><input type="radio" name="kind" value="flat"><span>♭ flats</span></label>
+              </div>
+            </div>
+            <div class="ans" id="sig-ans"></div>
+          </div>
+        </div>
+
+        <div class="q">
+          <div class="qlabel" id="chordlabel"></div>
+          <p class="accepted"><b>Accepted</b><span>major <kbd>A</kbd></span><span>minor <kbd>Amin</kbd></span><span>diminished <kbd>Adim</kbd></span><span>sharps and flats as <kbd>F#min</kbd> <kbd>Bbdim</kbd></span><span>capitals don't matter</span></p>
+          <div class="gridwrap"><div class="grid" id="grid"></div></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="reveal">Reveal</button>
+          <button type="button" id="next">New key</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+      </form>
+    </div>
   </main>
 </div>
+<div class="hintpop" id="hintpop" role="tooltip" hidden></div>
 <script type="module" src="./page.js"></script>
 </body>
 </html>
