@@ -54,6 +54,12 @@ function nameParts(name, size) {
   return parts;
 }
 
+/** The letters a key's signature alters, in order. The last is the one this key adds to
+ *  its neighbour's signature, and gets its own colour; the ones carried over stay plain. */
+const tabLetters = (key) => key.altered
+  .map((note, i) => (i === key.altered.length - 1 ? `<tspan class="cof-tabnew">${note[0]}</tspan>` : note[0]))
+  .join('');
+
 const text = (cls, r, deg, dy, size, body) => {
   const [x, y] = xy(r, deg);
   return `<text class="${cls}" x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" font-size="${size}">${body}</text>`;
@@ -96,12 +102,12 @@ export function circleSVG({ selected = null, interactive = false } = {}) {
       if (two) {
         keys.forEach((k, i) => {
           const count = `<tspan class="cof-tabcount" font-size="15">${k.count}${k.kind === 'flat' ? '♭' : '♯'}</tspan>`;
-          tabs += text('cof-tabletters', r, mid, i ? 13 : -6, 12.5, `${count} ${k.altered.map((n) => n[0]).join('')}`);
+          tabs += text('cof-tabletters', r, mid, i ? 13 : -6, 12.5, `${count} ${tabLetters(k)}`);
         });
       } else {
         const k = keys[0];
         tabs += text('cof-tabcount', r, mid, -1, 16, `${k.count}${k.kind === 'flat' ? '♭' : '♯'}`);
-        tabs += text('cof-tabletters', r, mid, 14, 11.5, k.altered.map((n) => n[0]).join(''));
+        tabs += text('cof-tabletters', r, mid, 14, 11.5, tabLetters(k));
       }
     }
 

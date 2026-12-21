@@ -17,7 +17,7 @@
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --gold:#E8B321; --gold-ink:#1A1400; --gold-text:#8A5F00; --gold-soft:rgba(232,179,33,.24);
-  --disc:#121318; --disc-gold:#F7C948; --tab:#CBD0D9; --tab-ink:#14171C;
+  --disc:#121318; --disc-gold:#F7C948; --tab:#CBD0D9; --tab-ink:#14171C; --tab-new:#9A3412;
   --stripe:rgba(20,23,28,.045);
   --bar-bg:#17191E; --bar-fg:#F2F3F5; --bar-dim:#8E95A3; --bar-line:rgba(255,255,255,.14);
   --field:#FFFFFF; --cover-a:#D3D7DE; --cover-b:#C3C8D1;
@@ -29,7 +29,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --gold:#F2C14E; --gold-ink:#1A1400; --gold-text:#F2C14E; --gold-soft:rgba(242,193,78,.16);
-  --disc:#1C2027; --disc-gold:#F7C948; --tab:#2A2F38; --tab-ink:#ECEEF2;
+  --disc:#1C2027; --disc-gold:#F7C948; --tab:#2A2F38; --tab-ink:#ECEEF2; --tab-new:#F7C948;
   --stripe:rgba(255,255,255,.035);
   --bar-bg:#1C2027; --bar-fg:#F2F3F5; --bar-dim:#7D8594; --bar-line:rgba(255,255,255,.12);
   --field:#0F1114; --cover-a:#2A2F38; --cover-b:#20242C;
@@ -37,7 +37,7 @@
 :root[data-theme="dark"]{
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --gold:#F2C14E; --gold-ink:#1A1400; --gold-text:#F2C14E; --gold-soft:rgba(242,193,78,.16);
-  --disc:#1C2027; --disc-gold:#F7C948; --tab:#2A2F38; --tab-ink:#ECEEF2;
+  --disc:#1C2027; --disc-gold:#F7C948; --tab:#2A2F38; --tab-ink:#ECEEF2; --tab-new:#F7C948;
   --stripe:rgba(255,255,255,.035);
   --bar-bg:#1C2027; --bar-fg:#F2F3F5; --bar-dim:#7D8594; --bar-line:rgba(255,255,255,.12);
   --field:#0F1114; --cover-a:#2A2F38; --cover-b:#20242C;
@@ -84,6 +84,7 @@ h2{font:700 24px/1.1 var(--display);margin:0 0 6px;letter-spacing:-.01em}
 .cof-tabcount{fill:var(--tab-ink);font-family:var(--display);font-weight:700;letter-spacing:0}
 .cof-caption{fill:var(--muted);font-family:var(--mono);font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .cof-tabletters{fill:var(--tab-ink);font-family:var(--mono);font-weight:600;letter-spacing:.08em}
+.cof-tabnew{fill:var(--tab-new);font-weight:700}
 .cof-disc{fill:var(--disc);stroke:var(--disc);stroke-width:8;stroke-linejoin:round}
 .cof-hit{fill:transparent}
 .cof-wedge[role="button"]{cursor:pointer;outline:none}
