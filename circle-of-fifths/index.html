@@ -157,7 +157,7 @@ tfoot th{font:500 13px var(--body);font-style:italic}
 @media (prefers-reduced-motion:reduce){.ans.wrong::after{animation:flash-still .9s linear}.switch i,.switch i::after{transition:none}}
 
 /* the key-signature answer: a count and a sharps/flats choice over one covered answer */
-.sig{display:grid;gap:8px;width:min(100%,340px)}
+.keysig{display:grid;gap:8px;width:min(100%,340px)}
 .sigin{display:flex;gap:8px}
 .sigin .box{flex:none;width:64px}
 .seg{flex:1;display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
@@ -167,7 +167,7 @@ tfoot th{font:500 13px var(--body);font-style:italic}
 .seg label + label span{border-left:1.5px solid var(--line)}
 .seg input:checked + span{background:var(--gold);color:var(--gold-ink)}
 .seg input:focus-visible + span{outline:2px solid var(--gold);outline-offset:-4px}
-.sig .ans{font-size:16px}
+.keysig .ans{font-size:16px}
 
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .actions button{font:700 16px var(--display);padding:11px 24px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
@@ -226,7 +226,7 @@ tfoot th{font:500 13px var(--body);font-style:italic}
 
         <div class="q" id="sigq">
           <div class="qlabel">How many sharps or flats?</div>
-          <div class="sig">
+          <div class="keysig">
             <div class="sigin">
               <input class="box" id="sig-n" type="text" inputmode="numeric" maxlength="1" aria-label="Number of sharps or flats" enterkeyhint="go">
               <div class="seg" role="radiogroup" aria-label="Sharps or flats">
