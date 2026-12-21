@@ -221,9 +221,11 @@ function showHint() {
   const w = pop.offsetWidth;
   const h = pop.offsetHeight;
   const left = Math.max(12, Math.min(b.right - w, document.documentElement.clientWidth - w - 12));
+  // Under the button if it fits there, else over it, else wherever shows the whole circle.
+  // (The popover ignores the pointer, so lying across the button doesn't break hovering.)
   const below = b.bottom + 8;
   const above = b.top - 8 - h;
-  const top = below + h <= window.innerHeight || above < 0 ? below : above;
+  const top = below + h <= window.innerHeight ? below : above >= 8 ? above : Math.max(8, window.innerHeight - h - 8);
   pop.style.left = `${left + window.scrollX}px`;
   pop.style.top = `${top + window.scrollY}px`;
   hint.setAttribute('aria-expanded', 'true');

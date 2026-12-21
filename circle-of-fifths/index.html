@@ -139,7 +139,8 @@ tfoot th{font:500 13px var(--body);font-style:italic}
 .hint{font:500 13px/1 var(--mono);padding:9px 14px;border-radius:999px;border:1px dashed var(--muted);background:transparent;color:var(--ink);cursor:help}
 .hint:hover,.hint[aria-expanded="true"]{border-color:var(--gold-text);color:var(--gold-text)}
 .hint:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.hintpop{position:absolute;z-index:20;width:min(460px,calc(100vw - 24px));padding:8px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 20px 44px -14px rgba(0,0,0,.5);pointer-events:none}
+/* as wide as 598px, but never wider or taller than the window can show whole */
+.hintpop{position:absolute;z-index:20;width:min(598px,calc(100vw - 24px),calc((100vh - 40px) * .97));padding:8px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 20px 44px -14px rgba(0,0,0,.5);pointer-events:none}
 .q{min-width:0}
 .qlabel{font:700 18px/1.2 var(--display);margin-bottom:8px}
 .accepted{margin:0 0 14px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
