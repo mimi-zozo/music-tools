@@ -190,14 +190,22 @@ $('card').addEventListener('submit', (e) => { e.preventDefault(); reveal(); });
 $('card').addEventListener('animationend', (e) => e.target.classList.remove('wrong'));
 $('next').addEventListener('click', () => deal(true));
 
-[['opt-all', 'all', 'cof-all'], ['opt-random', 'random', 'cof-random']].forEach(([id, opt, storeKey]) => {
-  $(id).checked = opts[opt];
-  $(id).addEventListener('change', (e) => {
-    opts[opt] = e.target.checked;
-    save(storeKey, opts[opt] ? '1' : '0');
-    bag = [];
-    deal();
-  });
+// Settings never change the key in play; only a new deal does. All keys leaves the card
+// as it is and widens or narrows what the next deal draws from. Random has to redraw
+// the card, because its shape changes, but asks about the same key.
+$('opt-all').checked = opts.all;
+$('opt-all').addEventListener('change', (e) => {
+  opts.all = e.target.checked;
+  save('cof-all', opts.all ? '1' : '0');
+  bag = [];
+});
+$('opt-random').checked = opts.random;
+$('opt-random').addEventListener('change', (e) => {
+  opts.random = e.target.checked;
+  save('cof-random', opts.random ? '1' : '0');
+  bag = [];
+  card = { key: card.key, degrees: opts.random ? [Math.floor(Math.random() * DEGREES.length)] : DEGREES };
+  renderCard();
 });
 
 /* ---------- quiz hint: the circle in a popover, on hover, focus or tap ---------- */
