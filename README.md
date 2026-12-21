@@ -1,6 +1,6 @@
 # Music theory tools
 
-Four small interactive pages, live at <https://mimi-zozo.github.io/music-tools/>. They are for hearing music theory rather than just reading it. Everything runs in the browser with the Web Audio API; there is no build step and no backend.
+Five small interactive pages, live at <https://mimi-zozo.github.io/music-tools/>. They are for hearing music theory rather than just reading it. Everything runs in the browser with the Web Audio API; there is no build step and no backend.
 
 **Scotty West's slide rule** (`music-slide-rule/`)
 A digital version of the paper musical slide rule. Drag the key ruler and every mode, scale and chord re-spells itself under fixed interval windows. Tap a scale to hear it climb, tap a chord to hear it ring. Covers the seven major modes, the seven harmonic-minor modes, pentatonics, melodic minor, whole-tone and diminished scales, and 23 chord types.
@@ -13,6 +13,9 @@ The two-point intervallic function shapes (3, 5, 7, their flats, the blueprint a
 
 **Intervals by ear** (`interval-familiarization/`)
 The twelve ascending intervals inside an octave, each playable from C, with the opening notes (and rhythm) of tunes that begin with that interval. Public-domain and traditional tunes only; short original practice phrases fill the gaps, with the well-known recordings named in text. Add your own openers in `data.js` as semitone offsets and beat lengths.
+
+**Circle of fifths** (`circle-of-fifths/`)
+The circle drawn as an SVG: major keys on the outer cog, relative minors and vii° chords inside, key signatures on tabs around the rim. Below it, the order of sharps and flats, then a table of the seven diatonic chords in all thirteen major keys (F♯ and G♭ both listed). Pick a key on the circle or in the table and the outline wraps its seven chords.
 
 ## Layout
 
@@ -38,6 +41,11 @@ interval-familiarization/
   index.html                markup and styles
   data.js                   the intervals and their song openers
   page.js                   cards and rhythmic playback
+circle-of-fifths/
+  index.html                markup and styles
+  data.js                   the thirteen keys, their signatures and chords
+  circle.js                 SVG circle-of-fifths renderer
+  page.js                   circle, order of sharps and flats, chord table
 ```
 
 ## Running locally
