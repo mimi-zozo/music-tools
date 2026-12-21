@@ -82,10 +82,11 @@ export function sameChord(typed, answer) {
   return t !== null && t === normalizeChord(answer);
 }
 
-/** Does a typed count plus a chosen kind ('sharp', 'flat' or null) match the key's
- *  signature? With nothing in the signature, only the 0 matters. */
-export function sameSignature(key, count, kind) {
-  const s = String(count).trim();
-  if (!/^\d+$/.test(s) || Number(s) !== key.count) return false;
+/** Do the chosen note letters plus a chosen kind ('sharp', 'flat' or null) match the
+ *  key's signature? The letters must be exactly the altered ones, in any order. With
+ *  nothing in the signature, choosing no letters is right whatever the kind. */
+export function sameSignature(key, letters, kind) {
+  const altered = key.altered.map((note) => note[0]);
+  if (letters.length !== altered.length || !altered.every((l) => letters.includes(l))) return false;
   return key.count === 0 || kind === key.kind;
 }

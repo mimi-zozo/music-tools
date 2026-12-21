@@ -117,18 +117,18 @@ function renderCard() {
   parts = [];
 
   if (!single) {
-    const n = $('sig-n');
+    // The key signature: tick the notes it alters, then say whether they are sharps or flats.
+    const notes = [...document.querySelectorAll('input[name="note"]')];
     const kinds = [...document.querySelectorAll('input[name="kind"]')];
-    n.value = '';
-    n.readOnly = false;
-    n.classList.remove('ok');
-    kinds.forEach((r) => { r.checked = false; r.disabled = false; });
+    const choices = [...notes, ...kinds];
+    choices.forEach((c) => { c.checked = false; c.disabled = false; });
+    $('sigin').classList.remove('ok');
     parts.push({
-      input: n,
+      input: notes[0],
       ans: cover($('sig-ans')),
       answer: signatureText(key) + (key.count ? `: ${key.altered.join(' ')}` : ''),
-      right: () => sameSignature(key, n.value, kinds.find((r) => r.checked)?.value ?? null),
-      lock() { n.readOnly = true; n.classList.add('ok'); kinds.forEach((r) => { r.disabled = true; }); },
+      right: () => sameSignature(key, notes.filter((c) => c.checked).map((c) => c.value), kinds.find((r) => r.checked)?.value ?? null),
+      lock() { choices.forEach((c) => { c.disabled = true; }); $('sigin').classList.add('ok'); },
     });
   }
 
@@ -183,7 +183,7 @@ function reveal() {
     ? 'Not that one. It stays covered until you get it.'
     : `${parts.length - misses.length} of ${parts.length} right. The red ones stay covered until you fix them.`);
   misses[0].input.focus();
-  misses[0].input.select();
+  if (misses[0].input.type === 'text') misses[0].input.select();
 }
 
 $('card').addEventListener('submit', (e) => { e.preventDefault(); reveal(); });
