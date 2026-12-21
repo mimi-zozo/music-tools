@@ -10,8 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: one centred column under a dark bar that switches between Learn and Quiz.
-   Learn: the circle, then the order of sharps and flats, then the chord table.
+/* Layout: a dark bar under the title switches between Learn and Quiz.
+   Learn: the circle with the order of sharps and flats under it, and the chord table beside
+   them (below them once the window is too narrow for both).
    Quiz: one card; typed answers sit in a row of boxes with a row of covered answers beneath. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
@@ -44,13 +45,20 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
-.wrap{max-width:1040px;margin:0 auto;min-width:0}
+.wrap{max-width:1440px;margin:0 auto;min-width:0}
 header{padding:40px 0 20px}
 h1{font:700 clamp(34px,5vw,56px)/1 var(--display);margin:0;letter-spacing:-.025em;text-wrap:balance}
 h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
 h2{font:700 24px/1.1 var(--display);margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:15px;margin:0 0 14px}
 #learn{display:flex;flex-direction:column;gap:36px}
+@media (min-width:1240px){
+  /* 696px is the narrowest the chord table goes without scrolling sideways */
+  #learn{display:grid;grid-template-columns:minmax(340px,5fr) minmax(696px,7fr);grid-template-rows:auto 1fr;gap:28px 36px;align-items:start}
+  .l-circle{grid-area:1/1}
+  .l-orders{grid-area:2/1}
+  .l-table{grid-area:1/2/span 2}
+}
 
 /* mode bar: Learn / Quiz, and the quiz settings */
 .bar{background:var(--bar-bg);color:var(--bar-fg);border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:28px}
@@ -106,10 +114,10 @@ h2{font:700 24px/1.1 var(--display);margin:0 0 6px;letter-spacing:-.01em}
 
 /* chord table */
 .tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}
-th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+table{border-collapse:collapse;width:100%;min-width:690px;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .band td{border-bottom:0;padding:0}
-.band th{background:var(--disc);color:#FFFFFF;font:700 15px var(--display);text-align:center;padding:8px 14px;border-bottom:0;border-radius:10px 10px 0 0}
+.band th{background:var(--disc);color:#FFFFFF;font:700 15px var(--display);text-align:center;padding:8px 12px;border-bottom:0;border-radius:10px 10px 0 0}
 .cols th{background:var(--gold);color:var(--gold-ink);font:700 16px var(--display);border-bottom:0}
 tbody th{font:700 18px var(--display)}
 tbody th small{font:700 12px var(--display);opacity:.75}
@@ -141,6 +149,7 @@ tfoot th{font:500 13px var(--body);font-style:italic}
 /* answer boxes on top, covered answers beneath, column for column */
 .gridwrap{overflow-x:auto;margin:-4px;padding:4px}
 .grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(60px,1fr));gap:8px;min-width:calc(var(--cols) * 60px + (var(--cols) - 1) * 8px)}
+.grid{max-width:1000px}
 .grid.single{max-width:220px}
 .deg{font:600 13px/1 var(--mono);color:var(--muted);text-align:center}
 .box{width:100%;min-width:0;height:52px;padding:0 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 18px var(--mono);text-align:center}
@@ -200,14 +209,14 @@ tfoot th{font:500 13px var(--body);font-style:italic}
 
   <main>
     <div id="learn">
-      <section>
+      <section class="l-circle">
         <div class="circle" id="circle"></div>
         <p class="picked" id="picked" aria-live="polite"></p>
       </section>
 
-      <section class="orders" id="orders" aria-label="Order of sharps and flats"></section>
+      <section class="orders l-orders" id="orders" aria-label="Order of sharps and flats"></section>
 
-      <section>
+      <section class="l-table">
         <h2>Chords in every major key</h2>
         <p class="sub">Pick a key on the circle or a row here; the outline on the circle wraps the same seven chords.</p>
         <div class="tablewrap"><table id="chords"></table></div>
