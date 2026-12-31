@@ -8,7 +8,7 @@ A digital version of the paper musical slide rule. Drag the key ruler and every 
 **Piano chord scales** (`piano-chords/`)
 Two modes. *Learn*: pick a major key and see its seven diatonic chords on a keyboard, the scale with its whole/half-step pattern, the relative minor with its chords, and what each scale degree is called and does.
 
-*Quiz* plays a chord progression in the picked key, two to eight chords long, in major or the relative minor, and asks for each chord's Roman numeral. The boxes are filled left to right (keys 1 to 7) and checked together (Enter). A right chord settles; a wrong one stays open, and tapping it plays what was written against the speaker under it, which plays what was played. *Play reference* sounds I–IV–V–I to plant the tonic, and *Tell me* shows the answer.
+*Quiz* plays a chord progression in the picked key, two to eight chords long, in major or the relative minor, and asks for each chord's Roman numeral. The boxes are filled left to right (keys 1 to 7) and checked together (Enter). A right chord settles; a wrong one turns red and stays open to be named again. The speaker under each box plays the chord that belongs there, and nothing else on the card makes a sound for a chord. *Play reference* sounds I–IV–V–I to plant the tonic, and *Tell me* shows the answer.
 
 The questions come from twenty much-used progressions, kept to the seven triads of the scale (natural minor), in `progressions.js`. One of the right length is asked whole, a longer one gives a run of its chords, and a shorter one is carried on by the chord-flow chart from harmony textbooks, so neighbouring chords always make a usual move.
 

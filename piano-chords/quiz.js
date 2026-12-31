@@ -1,8 +1,8 @@
 // The quiz on the chord-scale page. A progression is played in the picked key and each of
 // its chords is to be named by Roman numeral: the boxes are filled from left to right with
 // the seven numerals of the scale, then checked together. A right chord is settled; a wrong
-// one stays open to be written again, and can be tapped to hear what was written against
-// what was played. "Tell me" shows the answer instead.
+// one stays open to be written again. Only the speaker under a box makes a sound: it plays
+// the chord that belongs there. "Tell me" shows the answer instead.
 //
 // The page lends this module its key: `pitches(mode, degree)` gives the notes of a chord in
 // the picked key and `keyName(mode)` its name, so nothing here knows about keys.
@@ -70,7 +70,7 @@ export function initQuiz({ pitches, keyName }) {
     timers.push(setTimeout(() => light(-1), (last * STEP + 1.7) * 1000));
   }
 
-  /** One chord on its own, lighting box `i`: the chord that was played there, or one that was written. */
+  /** The chord that belongs in box `i`, on its own. */
   function playOne(i, degree) {
     quiet();
     chord(pitches(mode, degree), ensureAudio().currentTime + 0.03, 1.3);
@@ -150,7 +150,6 @@ export function initQuiz({ pitches, keyName }) {
     $('check').disabled = written.includes(null);
     $('next').hidden = !over;
     $('tell').disabled = over;
-    $('erase').disabled = over || !written.some((d, i) => d !== null && !right[i]);
     [...$('palette').children].forEach((b) => { b.disabled = over; });
     $('q-length').textContent = length;
     $('q-less').disabled = length <= MIN_LENGTH;
@@ -186,7 +185,7 @@ export function initQuiz({ pitches, keyName }) {
     paint();
   }
 
-  /** Take back the chord in hand, or the open one before it. */
+  /** Take back the chord in hand, or the open one before it (Backspace). */
   function erase() {
     if (over) return;
     if (written[at] === null || right[at]) {
@@ -200,13 +199,11 @@ export function initQuiz({ pitches, keyName }) {
     paint();
   }
 
-  /** A box was tapped. An open box becomes the one being written; if it is marked wrong it
-   *  also plays what was written there, to set against the speaker under it. A settled box
-   *  plays its chord. */
+  /** A box was tapped: if it is still open it becomes the one being written. Boxes make no
+   *  sound; hearing a chord is what the speaker under each box is for. */
   function tapBox(i) {
-    if (over || right[i]) { playOne(i, q.degrees[i]); return; }
+    if (over || right[i]) return;
     at = i;
-    if (wrong[i] && written[i] !== null) playOne(i, written[i]);
     paint();
   }
 
@@ -232,7 +229,7 @@ export function initQuiz({ pitches, keyName }) {
     missed = true;
     at = wrong.indexOf(true);
     const count = right.filter(Boolean).length;
-    say(`${count} of ${right.length} right. Tap a red chord to hear what you wrote; the speaker under it plays what was played.`, 'bad');
+    say(`${count} of ${right.length} right. Name the red ones again; the speaker under each plays the chord that belongs there.`, 'bad');
     paint();
     // restart the flash on boxes that were already red
     slots.forEach(({ box }, i) => { if (wrong[i]) { box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; } });
@@ -252,7 +249,6 @@ export function initQuiz({ pitches, keyName }) {
   $('replay').addEventListener('click', playAll);
   $('reference').addEventListener('click', playReference);
   $('tell').addEventListener('click', tell);
-  $('erase').addEventListener('click', erase);
   $('check').addEventListener('click', check);
   // Next is a tap, so the new progression can sound straight away.
   $('next').addEventListener('click', () => { ask(); $('replay').focus(); playAll(); });
