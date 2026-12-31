@@ -3,19 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Hear every interval inside an octave, rising, falling or sounded together, then the opening notes of songs that start with it.">
+<meta name="description" content="Hear every interval inside an octave, rising, falling or sounded together, with the opening notes of songs that start with it and a quiz to name them by ear.">
 <title>Intervals by Ear</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: a dark bar picks the root and how an interval is played (rising, falling or only together).
-   Under it, twelve interval cards in a grid, each with one big "hear it" button and three song openers below it. */
+/* Layout: a dark bar picks the root and how an interval is played (rising, falling or only together),
+   and at its right end switches between Learn and Quiz.
+   Learn: twelve interval cards in a grid, each with one big "hear it" button and three song openers below it.
+   Quiz: one card that plays a mystery interval over twelve answers, with a hint that uncovers its song openers. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --accent:#B8407A; --accent-ink:#FFFFFF; --accent-soft:rgba(184,64,122,.14);
   --major:#B07A00;
+  --ok:#1E8A6E; --ok-soft:rgba(30,138,110,.13); --bad:#D43C3C;
   --rule-bg:#17191E; --rule-fg:#F2F3F5; --rule-dim:#8E95A3; --rule-line:rgba(255,255,255,.14);
   --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
   --body:"IBM Plex Sans",system-ui,sans-serif;
@@ -24,10 +27,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --accent:#F27AB3; --accent-ink:#2A0C1B; --accent-soft:rgba(242,122,179,.16); --major:#F2C14E;
+  --ok:#3FC9A3; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B;
   --rule-bg:#1C2027; --rule-fg:#F2F3F5; --rule-dim:#7D8594; --rule-line:rgba(255,255,255,.12); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --accent:#F27AB3; --accent-ink:#2A0C1B; --accent-soft:rgba(242,122,179,.16); --major:#F2C14E;
+  --ok:#3FC9A3; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B;
   --rule-bg:#1C2027; --rule-fg:#F2F3F5; --rule-dim:#7D8594; --rule-line:rgba(255,255,255,.12); color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);
@@ -40,7 +45,9 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 /* sticky root bar, like the slide rule's key bar */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .rootbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 14px;box-shadow:0 10px 18px -16px rgba(0,0,0,.5)}
-.rootbar-in{background:var(--rule-bg);color:var(--rule-fg);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 24px}
+.rootbar-in{background:var(--rule-bg);color:var(--rule-fg);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"rootlab picker modes" "stylelab styles styles";align-items:center;gap:12px 24px}
+#rootlab{grid-area:rootlab}#picker{grid-area:picker}#modes{grid-area:modes}#stylelab{grid-area:stylelab}#styles{grid-area:styles}
 .picklabel{font:500 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--rule-dim);white-space:nowrap}
 .picker{display:flex;flex-wrap:wrap;gap:8px}
 .picker button{font:700 22px var(--display);min-width:62px;padding:9px 10px;border-radius:10px;border:1px solid var(--rule-line);background:transparent;color:var(--rule-fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
@@ -50,13 +57,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .picker button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .picker button[aria-pressed="true"] small{color:var(--accent-ink);opacity:.8}
 @media (max-width:560px){.picker button{font-size:18px;min-width:48px;padding:7px 6px}.picker button small{font-size:10px}}
-/* segmented choice in the bar: the two notes rising or falling and then together, or only together */
+/* segmented choices in the bar: how the interval is played (the two notes rising or falling and
+   then together, or only together), and Learn / Quiz at the right end */
 .seg{display:flex;gap:4px;justify-self:start;max-width:100%;background:var(--rule-line);border-radius:11px;padding:4px}
 .seg button{flex:1 1 auto;font:500 14px/1.2 var(--body);padding:8px 14px;border-radius:8px;border:0;background:transparent;color:var(--rule-fg);cursor:pointer}
 .seg button:hover{background:var(--rule-line)}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-@media (max-width:560px){#stylelab{display:none}.seg{grid-column:1/-1;justify-self:stretch}.seg button{flex:1 1 0;font-size:12px;padding:7px 6px}}
+#modes button{font:700 16px/1.2 var(--display);padding:8px 22px}
+/* narrower: Learn / Quiz moves up beside the "Root" label and the two pickers take a full row each */
+@media (max-width:760px){
+  .rootbar-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rootlab modes" "picker picker" "styles styles"}
+  #stylelab{display:none}
+}
+@media (max-width:560px){
+  .rootbar-in{gap:10px 16px}
+  .picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .picker button{min-width:0}
+  #styles{justify-self:stretch}
+  #styles button{flex:1 1 0;font-size:12px;padding:7px 6px}
+  #modes button{font-size:14px;padding:6px 14px}
+}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:stretch}
 .iv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .iv h2{font:700 24px/1.1 var(--display);margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -90,6 +111,30 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .also a b{font:500 13px var(--mono);color:var(--accent)}
 .also a:hover span{text-decoration:underline}
 .also a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* quiz card */
+.quiz{max-width:820px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.qhead h2{font:700 clamp(24px,4vw,32px)/1.1 var(--display);margin:0;letter-spacing:-.015em}
+.score{font:500 13px/1.3 var(--mono);color:var(--muted)}
+.answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.answers button{font:500 16px/1.2 var(--body);padding:13px 6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.answers button:hover:enabled:not(.wrong){border-color:var(--accent)}
+.answers button:focus-visible,.hint:focus-visible,.next:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.answers button:disabled{cursor:default;opacity:.45}
+.answers button.wrong{cursor:default;border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.answers button.right{opacity:1;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+@media (max-width:560px){.answers{grid-template-columns:repeat(3,minmax(0,1fr))}.answers button{font-size:15px;padding:12px 4px}}
+.verdict{margin:0;min-height:1.6em;font-size:15px}
+.verdict.ok{color:var(--ok);font-weight:500}
+.verdict.bad{color:var(--bad)}
+.qfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.hint{font:500 13px/1 var(--mono);padding:10px 14px;border-radius:999px;border:1px dashed var(--muted);background:transparent;color:var(--ink);cursor:pointer}
+.hint:hover,.hint[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.next{margin-left:auto;font:700 16px/1.2 var(--display);padding:10px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.next:hover{filter:brightness(1.08)}
+.hintbox{display:flex;flex-direction:column;gap:8px}
 footer{margin-top:40px;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.ex .d i{transition:none}}
 </style>
@@ -103,8 +148,12 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
   </header>
   <div class="rootbar">
     <div class="rootbar-in">
-      <span class="picklabel">Root</span>
+      <span class="picklabel" id="rootlab">Root</span>
       <div class="picker" id="picker" role="group" aria-label="Choose the root note"></div>
+      <div class="seg" id="modes" role="group" aria-label="Mode">
+        <button type="button" id="mode-learn" aria-pressed="true">Learn</button>
+        <button type="button" id="mode-quiz" aria-pressed="false">Quiz</button>
+      </div>
       <span class="picklabel" id="stylelab">Play</span>
       <div class="seg" id="styles" role="group" aria-label="How the interval is played">
         <button type="button" data-style="asc" aria-pressed="true">Ascending + harmonic</button>
@@ -113,7 +162,25 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
       </div>
     </div>
   </div>
-  <main class="grid" id="grid"></main>
+  <main>
+    <div class="grid" id="grid"></div>
+    <section class="quiz" id="quizview" aria-label="Interval quiz" hidden>
+      <div class="qcard">
+        <div class="qhead">
+          <h2>Which interval is this?</h2>
+          <span class="score" id="score"></span>
+        </div>
+        <button type="button" class="hear" id="qplay"><span>▶ Play the interval</span><span class="n" id="qnotes"></span></button>
+        <div class="answers" id="answers" role="group" aria-label="Your answer"></div>
+        <p class="verdict" id="verdict" role="status"></p>
+        <div class="qfoot">
+          <button type="button" class="hint" id="hint" aria-expanded="false" aria-controls="hintbox">Hint: songs that open with it</button>
+          <button type="button" class="next" id="next" hidden>Next interval →</button>
+        </div>
+        <div class="hintbox" id="hintbox" hidden></div>
+      </div>
+    </section>
+  </main>
   <footer>Playable openers are public-domain or traditional tunes, played as their first few notes with their rhythm. Recordings still in copyright are named under each card rather than transcribed. Song list after EarMaster’s interval song chart.</footer>
 </div>
 <script type="module" src="./page.js"></script>
