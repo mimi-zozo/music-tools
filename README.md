@@ -1,6 +1,6 @@
 # Music theory tools
 
-Five small interactive pages, live at <https://mimi-zozo.github.io/music-tools/>. They are for hearing music theory rather than just reading it. Everything runs in the browser with the Web Audio API; there is no build step and no backend.
+Six small interactive pages, live at <https://mimi-zozo.github.io/music-tools/>. They are for hearing music theory rather than just reading it. Everything runs in the browser with the Web Audio API; there is no build step and no backend.
 
 **Scotty West's slide rule** (`music-slide-rule/`)
 A digital version of the paper musical slide rule. Drag the key ruler and every mode, scale and chord re-spells itself under fixed interval windows. Tap a scale to hear it climb, tap a chord to hear it ring. Covers the seven major modes, the seven harmonic-minor modes, pentatonics, melodic minor, whole-tone and diminished scales, and 23 chord types.
@@ -22,6 +22,11 @@ The twelve ascending intervals inside an octave, each playable from C, with the 
 Two modes. *Learn* draws the circle as an SVG: major keys on the outer cog, relative minors and vii° chords inside, key signatures on tabs around the rim, with the one sharp or flat each key adds picked out in colour. Under it, the order of sharps and flats; beside them (below, in a narrow window), a table of the seven diatonic chords in all thirteen major keys (F♯ and G♭ both listed). Pick a key on the circle or in the table and the outline wraps its seven chords.
 
 *Quiz* deals a major key: pick which of the seven notes its signature alters and whether they are sharps or flats, then type its seven chords into a row of boxes that sits over a row of covered answers. Reveal (or Enter) uncovers only the answers that are right; the wrong ones stay covered and flash red until they are fixed. Chords are typed as `A`, `Amin`, `Adim`, with `#` and `b` for accidentals, in any capitalisation, and must be spelled the way the key spells them (E♯° in F♯ major, not F°). Two settings: *All keys* adds the six keys with an accidental in their name to the seven without, and *Random* asks for one chord at a random degree instead (IV of A, iii of C). A hint button shows the circle. Open the page at `#quiz` to land in the quiz.
+
+**Fretboard trainer** (`fretboard-trainer/`)
+A horizontal neck for learning where the notes are: nut on the left, lowest string at the bottom, 12 or 24 frets. Left of the nut each string runs on through the open position with its open note sitting on it (the highest string in lower case, as in EADGBe); tap the note to pick another. A Strings stepper beside the fret switch adds a string a fourth below the lowest (B, F♯ and C♯ under standard tuning) or takes the lowest away, from four strings up to nine. The neck always fits its card when there is room for its narrowest frets, and scrolls sideways only on a screen too narrow for that.
+
+Two kinds of question, either or both switched on. *Name the note* marks a spot and offers the twelve note names. *Find the note* lights a string ("Find F♯ / G♭ on the A string") to be tapped; on 24 frets either octave counts. Open strings are never asked, since the tunings already show them. *Practice* is untimed: a wrong answer sounds and is marked (a wrong fret with the note it really is) and the question stays, while the right one moves on by itself. *Game* gives three lives and 3, 5 or 10 seconds a question: a wrong answer or the clock running out costs a life and shows the answer.
 
 ## Layout
 
@@ -55,6 +60,11 @@ circle-of-fifths/
   data.js                   the thirteen keys, their signatures and chords; answer checking
   circle.js                 SVG circle-of-fifths renderer
   page.js                   learn view, quiz and the switch between them
+fretboard-trainer/
+  index.html                markup and styles
+  data.js                   tunings, what a string sounds at a fret, dealing questions
+  board.js                  the neck as a grid of buttons, with tunings and marks
+  page.js                   settings, questions and the game
 ```
 
 ## Running locally
