@@ -1,10 +1,11 @@
 // Draws the neck as a grid of buttons: one row per string, highest at the top the way
-// tablature is written, one column per fret, nut on the left. The column left of the nut
-// holds each string's tuning and stays in view when a long neck scrolls sideways. Frets are
-// switched off until a question lights up a string to be tapped.
+// tablature is written, one column per fret, nut on the left. Left of the nut is the open
+// position: every string runs on through it with its open note sitting on the string, and
+// that column stays in view when a long neck scrolls sideways. Frets are switched off until a
+// question lights up a string to be tapped.
 
 import { NOTES } from '../shared/keys.js';
-import { SINGLE_INLAYS, DOUBLE_INLAYS, mod12, sharpName, stringOrdinal } from './data.js';
+import { SINGLE_INLAYS, DOUBLE_INLAYS, mod12, sharpName, stringOrdinal, tuningName } from './data.js';
 
 const make = (tag, className, text) => {
   const n = document.createElement(tag);
@@ -45,11 +46,11 @@ export function drawBoard(root, strings, frets, on) {
     const row = make('div', 'row');
     row.style.setProperty('--th', `${Math.min(4.2, 1.1 + (count - 1 - s) * 0.38).toFixed(2)}px`);   // thicker toward the lowest
 
-    // tuning: the note name, with a native picker laid invisibly over it
+    // the open note, on its string, with a native picker laid invisibly over it
     const tunecell = make('div', 'tunecell');
     tunecell.style.gridRow = gridRow;
     const tune = make('label', 'tune');
-    tune.appendChild(make('span', '', sharpName(strings[s].midi)));
+    tune.appendChild(make('span', '', tuningName(strings, s)));
     const select = make('select');
     select.setAttribute('aria-label', `Tuning of the ${stringOrdinal(strings, s)} string${s === 0 ? ' (lowest)' : ''}`);
     NOTES.forEach((names, pc) => {

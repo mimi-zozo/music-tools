@@ -32,6 +32,14 @@ const ORDINALS = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9
 /** Guitarists count strings from the highest: on six strings the low E is the 6th. */
 export const stringOrdinal = (strings, s) => ORDINALS[strings.length - s];
 
+/** A string's open note as it is written on the string beside the nut. The highest string goes
+ *  in lower case, the way standard tuning is written EADGBe, whatever it is tuned to: that way
+ *  it does not change case when another string is retuned. */
+export function tuningName(strings, s) {
+  const name = sharpName(strings[s].midi);
+  return s === strings.length - 1 ? name.toLowerCase() : name;
+}
+
 /** What to call string `s` in a question: "A string"; "low E string" and "high E string" when
  *  two strings share a note; "4th string (D)" when more than two do. */
 export function stringLabel(strings, s) {
