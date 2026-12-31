@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Hear every ascending interval inside an octave, then the opening notes of songs that start with it.">
+<meta name="description" content="Hear every interval inside an octave, rising, falling or sounded together, then the opening notes of songs that start with it.">
 <title>Intervals by Ear</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: twelve interval cards in a grid, each with one big "hear it" button and three song openers below it. */
+/* Layout: a dark bar picks the root and how an interval is played (rising, falling or only together).
+   Under it, twelve interval cards in a grid, each with one big "hear it" button and three song openers below it. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --accent:#B8407A; --accent-ink:#FFFFFF; --accent-soft:rgba(184,64,122,.14);
@@ -39,7 +40,7 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 /* sticky root bar, like the slide rule's key bar */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .rootbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 14px;box-shadow:0 10px 18px -16px rgba(0,0,0,.5)}
-.rootbar-in{background:var(--rule-bg);color:var(--rule-fg);border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.rootbar-in{background:var(--rule-bg);color:var(--rule-fg);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 24px}
 .picklabel{font:500 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--rule-dim);white-space:nowrap}
 .picker{display:flex;flex-wrap:wrap;gap:8px}
 .picker button{font:700 22px var(--display);min-width:62px;padding:9px 10px;border-radius:10px;border:1px solid var(--rule-line);background:transparent;color:var(--rule-fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
@@ -49,6 +50,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .picker button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .picker button[aria-pressed="true"] small{color:var(--accent-ink);opacity:.8}
 @media (max-width:560px){.picker button{font-size:18px;min-width:48px;padding:7px 6px}.picker button small{font-size:10px}}
+/* segmented choice in the bar: the two notes rising or falling and then together, or only together */
+.seg{display:flex;gap:4px;justify-self:start;max-width:100%;background:var(--rule-line);border-radius:11px;padding:4px}
+.seg button{flex:1 1 auto;font:500 14px/1.2 var(--body);padding:8px 14px;border-radius:8px;border:0;background:transparent;color:var(--rule-fg);cursor:pointer}
+.seg button:hover{background:var(--rule-line)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:560px){#stylelab{display:none}.seg{grid-column:1/-1;justify-self:stretch}.seg button{flex:1 1 0;font-size:12px;padding:7px 6px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:stretch}
 .iv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .iv h2{font:700 24px/1.1 var(--display);margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -91,12 +99,18 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
 <nav class="sitenav" aria-label="Site"><a href="../">Home</a><span>·</span><a href="../music-slide-rule/">Scotty West's slide rule</a><span>·</span><a href="../piano-chords/">Piano chord scales</a><span>·</span><a href="../guitar-intervals/">Interval shapes</a><span>·</span><a href="../interval-familiarization/" aria-current="page">Intervals by ear</a><span>·</span><a href="../circle-of-fifths/">Circle of fifths</a></nav>
 <div class="wrap">
   <header>
-    <h1><small>Ascending, within one octave</small>Intervals by ear</h1>
+    <h1><small>Within one octave</small>Intervals by ear</h1>
   </header>
   <div class="rootbar">
     <div class="rootbar-in">
       <span class="picklabel">Root</span>
       <div class="picker" id="picker" role="group" aria-label="Choose the root note"></div>
+      <span class="picklabel" id="stylelab">Play</span>
+      <div class="seg" id="styles" role="group" aria-label="How the interval is played">
+        <button type="button" data-style="asc" aria-pressed="true">Ascending + harmonic</button>
+        <button type="button" data-style="desc" aria-pressed="false">Descending + harmonic</button>
+        <button type="button" data-style="harm" aria-pressed="false">Harmonic only</button>
+      </div>
     </div>
   </div>
   <main class="grid" id="grid"></main>

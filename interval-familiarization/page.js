@@ -1,13 +1,19 @@
-// Builds one card per interval: a button that plays the interval from C, then the
-// song openers underneath, each played with its own rhythm.
+// Builds one card per interval: a button that plays the interval from the chosen root in
+// the chosen style, then the song openers underneath, each played with its own rhythm.
 
 import { INTERVALS } from './data.js';
 import { ensureAudio, stopAll, tone } from '../shared/audio.js';
 import { NOTES } from '../shared/keys.js';
 
 let ROOT = 60; // C4 until the picker says otherwise
+// How an interval is played: its two notes rising ('asc') or falling ('desc') and then
+// together, or only together ('harm'). The root is the lower note in every style.
+const STYLES = ['asc', 'desc', 'harm'];
+let STYLE = 'asc';
 const mod12 = (n) => ((n % 12) + 12) % 12;
 const nameOf = (midi) => NOTES[((midi % 12) + 12) % 12][0];
+const saved = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* no storage */ } };
 
 let timers = [];
 let playingEl = null;
@@ -38,15 +44,27 @@ function playMelody(start, bpm, notes) {
   return { times, total: Math.round((at + 0.5) * 1000) };
 }
 
-/** The interval itself: lower note, upper note, then both together. */
+/** The interval itself: its two notes one after the other (unless the style is
+ *  harmonic only), then both together. Returns ms until it has died away. */
 function playInterval(semis) {
   const c = ensureAudio();
   const t0 = c.currentTime + 0.03;
-  tone(ROOT, t0, 0.55, 0.9);
-  tone(ROOT + semis, t0 + 0.6, 0.55, 0.9);
-  tone(ROOT, t0 + 1.25, 1.1, 0.75);
-  tone(ROOT + semis, t0 + 1.25, 1.1, 0.75);
-  return 2800;
+  let together = 0;
+  if (STYLE !== 'harm') {
+    const [first, second] = STYLE === 'desc' ? [ROOT + semis, ROOT] : [ROOT, ROOT + semis];
+    tone(first, t0, 0.55, 0.9);
+    tone(second, t0 + 0.6, 0.55, 0.9);
+    together = 1.25;
+  }
+  tone(ROOT, t0 + together, 1.1, 0.75);
+  tone(ROOT + semis, t0 + together, 1.1, 0.75);
+  return Math.round((together + 1.55) * 1000);
+}
+
+/** The two notes as the style plays them: "C → G", "G → C" or "C + G". */
+function spell(semis) {
+  const low = nameOf(ROOT), high = nameOf(ROOT + semis);
+  return STYLE === 'desc' ? `${high} → ${low}` : STYLE === 'harm' ? `${low} + ${high}` : `${low} → ${high}`;
 }
 
 /** Shift an example so it starts on the chosen root's pitch class, moving as little as possible. */
@@ -67,7 +85,7 @@ function card(iv) {
 
   const hear = document.createElement('button');
   hear.type = 'button'; hear.className = 'hear'; hear.id = `hear-${iv.id}`;
-  hear.innerHTML = `<span>▶ Hear the ${iv.name.toLowerCase()}</span><span class="n">${nameOf(ROOT)} → ${nameOf(ROOT + iv.semis)}</span>`;
+  hear.innerHTML = `<span>▶ Hear the ${iv.name.toLowerCase()}</span><span class="n">${spell(iv.semis)}</span>`;
   hear.addEventListener('click', () => {
     reset();
     playingEl = hear; hear.classList.add('playing');
@@ -131,7 +149,8 @@ const grid = document.getElementById('grid');
 function build() { reset(); grid.replaceChildren(); INTERVALS.forEach((iv) => grid.appendChild(card(iv))); }
 
 // ---- root picker ----
-try { const saved = localStorage.getItem('ear-root'); if (saved !== null && !Number.isNaN(+saved)) ROOT = 60 + mod12(+saved); } catch (_) { /* no storage */ }
+const savedRoot = saved('ear-root');
+if (savedRoot !== null && !Number.isNaN(+savedRoot)) ROOT = 60 + mod12(+savedRoot);
 const picker = document.getElementById('picker');
 const buttons = [];
 NOTES.forEach((names, pc) => {
@@ -140,11 +159,25 @@ NOTES.forEach((names, pc) => {
   b.innerHTML = names.length > 1 ? `${names[0]}<small>${names[1]}</small>` : names[0];
   b.addEventListener('click', () => {
     ROOT = 60 + pc;
-    try { localStorage.setItem('ear-root', pc); } catch (_) { /* ignore */ }
+    save('ear-root', pc);
     buttons.forEach((x, i) => x.setAttribute('aria-pressed', i === pc));
     build();
   });
   picker.appendChild(b); buttons.push(b);
 });
 buttons.forEach((x, i) => x.setAttribute('aria-pressed', i === mod12(ROOT)));
+
+// ---- play style ----
+if (STYLES.includes(saved('ear-style'))) STYLE = saved('ear-style');
+const styleButtons = [...document.querySelectorAll('#styles button')];
+styleButtons.forEach((b) => {
+  b.setAttribute('aria-pressed', b.dataset.style === STYLE);
+  b.addEventListener('click', () => {
+    STYLE = b.dataset.style;
+    save('ear-style', STYLE);
+    styleButtons.forEach((x) => x.setAttribute('aria-pressed', x === b));
+    build();
+  });
+});
+
 build();
