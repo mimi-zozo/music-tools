@@ -2,9 +2,10 @@
 // tablature is written, one column per fret, nut on the left. The column left of the nut
 // holds each string's tuning and stays in view when a long neck scrolls sideways. Under the
 // lowest string a "+" adds another one below it, and a "−" takes the lowest away again.
+// Frets are switched off until a question lights up a string to be tapped.
 
 import { NOTES } from '../shared/keys.js';
-import { MIN_STRINGS, MAX_STRINGS, SINGLE_INLAYS, DOUBLE_INLAYS, mod12, sharpName } from './data.js';
+import { MIN_STRINGS, MAX_STRINGS, SINGLE_INLAYS, DOUBLE_INLAYS, mod12, sharpName, stringOrdinal } from './data.js';
 
 const make = (tag, className, text) => {
   const n = document.createElement(tag);
@@ -12,15 +13,11 @@ const make = (tag, className, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-const ORDINALS = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
-
-/** Guitarists count strings from the highest: on six strings the low E is the 6th. */
-export const stringNumber = (strings, s) => strings.length - s;
-export const stringOrdinal = (strings, s) => ORDINALS[stringNumber(strings, s)];
 
 /** Fill `root` with the neck for `strings` (lowest first) and `frets`. `on.tune(s, pc)`,
  *  `on.add()` and `on.remove()` report what was asked for; the page changes the strings and
- *  draws again. Returns handles for putting focus back after that redraw. */
+ *  draws again. `on.fret(s, fret)` reports a tap on a live fret. Returns handles for marking
+ *  the neck and for putting focus back after a redraw. */
 export function drawBoard(root, strings, frets, on) {
   const count = strings.length;
   root.replaceChildren();
@@ -41,6 +38,8 @@ export function drawBoard(root, strings, frets, on) {
   }
 
   const selects = [];
+  const rows = [];
+  const cells = [];    // cells[s][fret]
   for (let s = count - 1; s >= 0; s--) {   // highest string first, so it takes the top row
     const gridRow = count - s;
     const row = make('div', 'row');
@@ -64,6 +63,8 @@ export function drawBoard(root, strings, frets, on) {
     tunecell.appendChild(tune);
     row.appendChild(tunecell);
     selects[s] = select;
+    rows[s] = row;
+    cells[s] = [];
 
     for (let f = 1; f <= frets; f++) {
       const cell = make('button', 'cell');
@@ -72,7 +73,9 @@ export function drawBoard(root, strings, frets, on) {
       cell.style.gridRow = gridRow;
       cell.style.gridColumn = f + 1;
       cell.setAttribute('aria-label', `${stringOrdinal(strings, s)} string, fret ${f}`);
+      cell.addEventListener('click', () => on.fret(s, f));
       row.appendChild(cell);
+      cells[s][f] = cell;
     }
     root.appendChild(row);
   }
@@ -102,7 +105,37 @@ export function drawBoard(root, strings, frets, on) {
     root.appendChild(no);
   }
 
+  const wrap = root.parentElement;   // the box the neck scrolls sideways in
   return {
+    /** Take every mark off the neck and switch every fret off. */
+    clear() {
+      root.querySelectorAll('.dot').forEach((d) => d.remove());
+      rows.forEach((r) => r.classList.remove('target'));
+      cells.forEach((r) => r.forEach((c) => { c.disabled = true; }));
+    },
+    /** A round marker on a fret: 'ask' for the spot in question, 'ok' or 'bad' for answers. */
+    dot(s, fret, kind, text) {
+      const cell = cells[s][fret];
+      cell.querySelector('.dot')?.remove();
+      cell.appendChild(make('span', `dot ${kind}`, text));
+    },
+    /** Light up one string and make its frets tappable. */
+    target(s) {
+      rows[s].classList.add('target');
+      cells[s].forEach((c) => { c.disabled = false; });
+    },
+    /** Switch one string's frets off again, leaving its marks. */
+    rest(s) { cells[s].forEach((c) => { c.disabled = true; }); },
+    /** Scroll a long neck sideways until this fret shows, clear of the tuning column. */
+    bring(s, fret) {
+      if (wrap.scrollWidth <= wrap.clientWidth) return;
+      const w = wrap.getBoundingClientRect();
+      const c = cells[s][fret].getBoundingClientRect();
+      const left = rows[s].firstElementChild.getBoundingClientRect().right;   // right edge of the tunings
+      if (c.left >= left && c.right <= w.right) return;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      wrap.scrollTo({ left: wrap.scrollLeft + (c.left + c.right) / 2 - (left + w.right) / 2, behavior: calm ? 'auto' : 'smooth' });
+    },
     focusTune: (s) => selects[s] && selects[s].focus(),
     /** Focus "+" or "−", whichever of the two is still usable, preferring the one named. */
     focusTool: (which) => {

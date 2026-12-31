@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Learn the notes on the guitar neck, on 12 or 24 frets, with extra strings and any tuning.">
+<meta name="description" content="Learn the notes on the guitar neck: name the note at a spot or find a note on a string, on 12 or 24 frets, with extra strings and any tuning.">
 <title>Fretboard Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: a dark settings bar, then one card holding the neck: a horizontal fretboard with the nut
-   on the left and the lowest string at the bottom, each string's tuning on its left, and a "+"
-   under the lowest string for adding another. */
+/* Layout: a dark settings bar, then one card: the question, the neck, and twelve note names to
+   answer with. The neck is a horizontal fretboard with the nut on the left and the lowest string
+   at the bottom, each string's tuning on its left, and a "+" under the lowest string for adding
+   another. A question either marks a spot to be named or lights a string to be tapped. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --accent:#0B7CA6; --accent-ink:#FFFFFF; --accent-soft:rgba(11,124,166,.14);
+  --ok:#1E8A6E; --ok-ink:#FFFFFF; --ok-soft:rgba(30,138,110,.13); --bad:#D43C3C; --bad-ink:#FFFFFF;
   --board:#FFFFFF; --fret:#9CA4B2; --string:#2A2F38; --inlay:#C9CFD8;
   --rule-bg:#17191E; --rule-fg:#F2F3F5; --rule-dim:#8E95A3; --rule-line:rgba(255,255,255,.14);
   --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
@@ -25,11 +27,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --accent:#4FC3EE; --accent-ink:#06222E; --accent-soft:rgba(79,195,238,.16);
+  --ok:#3FC9A3; --ok-ink:#06281F; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B; --bad-ink:#3A0808;
   --board:#1E2229; --fret:#4A5160; --string:#B7BEC9; --inlay:#363C47;
   --rule-bg:#1C2027; --rule-fg:#F2F3F5; --rule-dim:#7D8594; --rule-line:rgba(255,255,255,.12); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
   --accent:#4FC3EE; --accent-ink:#06222E; --accent-soft:rgba(79,195,238,.16);
+  --ok:#3FC9A3; --ok-ink:#06281F; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B; --bad-ink:#3A0808;
   --board:#1E2229; --fret:#4A5160; --string:#B7BEC9; --inlay:#363C47;
   --rule-bg:#1C2027; --rule-fg:#F2F3F5; --rule-dim:#7D8594; --rule-line:rgba(255,255,255,.12); color-scheme:dark}
 *{box-sizing:border-box}
@@ -49,8 +53,25 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .seg button:hover{background:var(--rule-line)}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+/* the kinds of question: separate tick boxes, since both can be on at once */
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks button{display:flex;align-items:center;gap:8px;font:700 16px/1.2 var(--display);padding:9px 14px 9px 11px;border-radius:10px;border:1px solid var(--rule-line);background:transparent;color:var(--rule-fg);cursor:pointer}
+.checks button::before{content:"";flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--rule-dim);font:700 12px/13px var(--body);text-align:center}
+.checks button:hover{border-color:var(--accent)}
+.checks button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.checks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.checks button[aria-pressed="true"]::before{content:"✓";border-color:var(--accent-ink)}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* the question, with the running count beside it and the verdict on the last answer under it */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.eyebrow{display:block;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.top h2{font:700 clamp(26px,4.4vw,40px)/1.05 var(--display);margin:0;letter-spacing:-.02em}
+.tally{font:500 13px/1.3 var(--mono);color:var(--muted)}
+.verdict{margin:-8px 0 0;min-height:1.6em;font-size:15px}
+.verdict.ok{color:var(--ok);font-weight:500}
+.verdict.bad{color:var(--bad)}
 
 /* the neck: a grid with one row per string (highest at the top) and one column per fret. The
    first column holds the tunings and stays put when a long neck scrolls sideways. */
@@ -69,6 +90,15 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .cell::before{content:"";position:absolute;left:0;right:-2.5px;top:50%;height:var(--th);margin-top:calc(var(--th) / -2);background:var(--string);border-radius:1px;pointer-events:none}
 .cell:disabled{cursor:default}
 .cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
+/* marks on a fret: the spot being asked about, and right and wrong answers */
+.dot{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--display);z-index:1;pointer-events:none}
+.dot.ask{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 4px var(--accent-soft)}
+.dot.ok{background:var(--ok);color:var(--ok-ink)}
+.dot.bad{background:var(--bad);color:var(--bad-ink)}
+/* the string a note is to be found on */
+.row.target .cell::before{background:var(--accent);height:calc(var(--th) + 1.5px);margin-top:calc((var(--th) + 1.5px) / -2)}
+.row.target .tune{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cell:enabled:hover:not(:has(.dot))::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--accent);opacity:.7;pointer-events:none}
 
 /* tunings left of the nut: the note name with an invisible native picker over it */
 .tunecell,.stringtools{grid-column:1;position:sticky;left:0;z-index:3;background:var(--surface);display:flex;padding-left:4px}   /* 4px: room for the focus ring */
@@ -87,8 +117,22 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .stringtools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .stringtools button:disabled{opacity:.35;cursor:default}
 .fretno{padding-top:12px;text-align:center;font:500 12px/1 var(--mono);color:var(--muted)}
+
+/* the twelve note names */
+.answers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;max-width:1100px}
+.answers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:700 20px/1.1 var(--display);cursor:pointer}
+.answers button small{font:400 12px/1 var(--mono);color:var(--muted)}
+.answers button:hover:enabled{border-color:var(--accent)}
+.answers button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.answers button:disabled{cursor:default;opacity:.4}
+.answers button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.answers button.wrong small{color:var(--bad)}
+.answers button.right{opacity:1;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.answers button.right small{color:var(--ok)}
+@media (max-width:900px){.answers{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (max-width:560px){
   .card{padding:16px 14px}
+  .answers button{min-height:50px;font-size:18px}
   .board{--labw:88px;--fretmin:42px}
   .tune,#addstring{width:50px}
 }
@@ -112,13 +156,29 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:80ch}
         <button type="button" data-frets="24" aria-pressed="false">24</button>
       </div>
     </div>
+    <div class="field">
+      <span class="picklabel">Ask</span>
+      <div class="checks" id="types" role="group" aria-label="Kinds of question">
+        <button type="button" data-type="name" aria-pressed="true">Name the note</button>
+        <button type="button" data-type="find" aria-pressed="true">Find the note</button>
+      </div>
+    </div>
   </div>
 
   <main class="card">
+    <div class="top">
+      <div aria-live="polite">
+        <span class="eyebrow" id="eyebrow"></span>
+        <h2 id="prompt"></h2>
+      </div>
+      <span class="tally" id="tally"></span>
+    </div>
+    <p class="verdict" id="verdict" role="status"></p>
     <div class="boardwrap" id="boardwrap"><div class="board" id="board"></div></div>
+    <div class="answers" id="answers" role="group" aria-label="Note names"></div>
   </main>
 
-  <footer>The neck is drawn like tablature: nut on the left, highest string at the top, lowest at the bottom. Tap a tuning to change that string’s open note; the + under the lowest string adds another string below it.</footer>
+  <footer>The neck is drawn like tablature: nut on the left, highest string at the top, lowest at the bottom. Tap a tuning to change that string’s open note; the + under the lowest string adds another string below it. Open strings are never asked, since the tunings already show them.</footer>
 </div>
 <script type="module" src="./page.js"></script>
 </body>
