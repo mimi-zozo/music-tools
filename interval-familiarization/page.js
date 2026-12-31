@@ -164,8 +164,9 @@ function build() { reset(); grid.replaceChildren(); INTERVALS.forEach((iv) => gr
 
 // ---- quiz ----
 // One interval at a time, dealt at random and played from the chosen root in the chosen
-// style. A wrong pick is struck out and the question stays; the right one names the
-// interval and offers the next. The score counts the questions answered right first time.
+// style. A wrong pick sounds the interval that was picked and is struck out, and can be
+// pressed again to hear it; the question stays. The right pick names the interval and
+// offers the next. The score counts the questions answered right first time.
 let question = null;   // the interval being asked
 let solved = false;
 let missed = false;    // a wrong pick has been made on this question
@@ -192,18 +193,25 @@ function renderQuiz() {
 }
 
 function pick(iv, b) {
-  if (solved || b.classList.contains('wrong')) return;
   if (iv !== question) {
-    missed = true;
-    b.classList.add('wrong'); b.setAttribute('aria-disabled', 'true');
-    say(`Not the ${iv.name.toLowerCase()}. Listen again.`, 'bad');
+    // Every press of a wrong answer plays it, so it can be compared with the question, also
+    // once it is struck out and once the question is solved. Only the marking stops then.
+    if (!solved) {
+      missed = true;
+      b.classList.add('wrong');
+      say(`Not the ${iv.name.toLowerCase()}, which sounds like that. Play the interval again to compare.`, 'bad');
+    }
+    hear(b, iv.semis);
     return;
   }
+  if (solved) return;
   solved = true;
   asked += 1;
   if (!missed) firstTry += 1;
+  if (playingEl && playingEl !== $('qplay')) reset();   // a wrong pick may still be sounding
   b.classList.add('right');
-  answerButtons.forEach((x) => { x.disabled = true; });
+  // The struck-out answers stay live to be heard again; the rest are done with.
+  answerButtons.forEach((x) => { x.disabled = !x.classList.contains('wrong'); });
   renderQuiz();
   $('next').focus();
 }
@@ -223,7 +231,7 @@ function deal() {
   let iv;
   do { iv = INTERVALS[Math.floor(Math.random() * INTERVALS.length)]; } while (iv === question);
   question = iv; solved = false; missed = false;
-  answerButtons.forEach((b) => { b.disabled = false; b.removeAttribute('aria-disabled'); b.classList.remove('wrong', 'right'); });
+  answerButtons.forEach((b) => { b.disabled = false; b.classList.remove('wrong', 'right'); });
   say('', '');
   showHint(false);
   const box = $('hintbox');
