@@ -65,8 +65,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .rootpick,.picker{flex:1 1 auto}
   .picker button{flex:0 1 62px;min-width:0}
 }
-/* segmented choices in the bar: how the interval is played, drawn as notes (two rising or falling
-   and then the pair stacked, or only the pair stacked), and Learn / Quiz */
+/* segmented choices in the bar: how the interval is played, drawn as notes (two rising or falling,
+   a plus sign, then the pair stacked; or only the pair stacked), and Learn / Quiz */
 .seg{display:flex;gap:4px;max-width:100%;background:var(--rule-line);border-radius:11px;padding:4px}
 .seg button{flex:1 1 auto;font:700 16px/1.2 var(--display);padding:8px 22px;border-radius:8px;border:0;background:transparent;color:var(--rule-fg);cursor:pointer}
 .seg button:hover{background:var(--rule-line)}
@@ -166,13 +166,13 @@ footer{margin-top:40px;font-size:13px;color:var(--muted)}
       <div class="bartools">
         <div class="seg" id="styles" role="group" aria-label="How the interval is played">
           <button type="button" data-style="asc" aria-pressed="true" aria-label="Ascending + harmonic" title="Ascending + harmonic: low note, high note, then both together">
-            <svg viewBox="0 0 45 28" width="45" height="28" aria-hidden="true"><ellipse cx="7" cy="22" rx="4" ry="2.9" transform="rotate(-22 7 22)"/><path d="M10.7 20.6V8.6"/><ellipse cx="19" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 19 14.5)"/><path d="M22.7 13.1V1.6"/><ellipse cx="37" cy="22" rx="4" ry="2.9" transform="rotate(-22 37 22)"/><ellipse cx="37" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 37 14.5)"/><path d="M40.7 20.6V1.6"/></svg>
+            <svg viewBox="0 0 53 28" width="53" height="28" aria-hidden="true"><ellipse cx="7" cy="22" rx="4" ry="2.9" transform="rotate(-22 7 22)"/><path d="M10.7 20.6V8.6"/><ellipse cx="19" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 19 14.5)"/><path d="M22.7 13.1V1.6"/><path d="M28.5 18h7M32 14.5v7"/><ellipse cx="45" cy="22" rx="4" ry="2.9" transform="rotate(-22 45 22)"/><ellipse cx="45" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 45 14.5)"/><path d="M48.7 20.6V1.6"/></svg>
           </button>
           <button type="button" data-style="desc" aria-pressed="false" aria-label="Descending + harmonic" title="Descending + harmonic: high note, low note, then both together">
-            <svg viewBox="0 0 45 28" width="45" height="28" aria-hidden="true"><ellipse cx="7" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 7 14.5)"/><path d="M10.7 13.1V1.6"/><ellipse cx="19" cy="22" rx="4" ry="2.9" transform="rotate(-22 19 22)"/><path d="M22.7 20.6V8.6"/><ellipse cx="37" cy="22" rx="4" ry="2.9" transform="rotate(-22 37 22)"/><ellipse cx="37" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 37 14.5)"/><path d="M40.7 20.6V1.6"/></svg>
+            <svg viewBox="0 0 53 28" width="53" height="28" aria-hidden="true"><ellipse cx="7" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 7 14.5)"/><path d="M10.7 13.1V1.6"/><ellipse cx="19" cy="22" rx="4" ry="2.9" transform="rotate(-22 19 22)"/><path d="M22.7 20.6V8.6"/><path d="M28.5 18h7M32 14.5v7"/><ellipse cx="45" cy="22" rx="4" ry="2.9" transform="rotate(-22 45 22)"/><ellipse cx="45" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 45 14.5)"/><path d="M48.7 20.6V1.6"/></svg>
           </button>
           <button type="button" data-style="harm" aria-pressed="false" aria-label="Harmonic only" title="Harmonic only: both notes together">
-            <svg viewBox="0 0 45 28" width="45" height="28" aria-hidden="true"><ellipse cx="22" cy="22" rx="4" ry="2.9" transform="rotate(-22 22 22)"/><ellipse cx="22" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 22 14.5)"/><path d="M25.7 20.6V1.6"/></svg>
+            <svg viewBox="0 0 53 28" width="53" height="28" aria-hidden="true"><ellipse cx="26.3" cy="22" rx="4" ry="2.9" transform="rotate(-22 26.3 22)"/><ellipse cx="26.3" cy="14.5" rx="4" ry="2.9" transform="rotate(-22 26.3 14.5)"/><path d="M30 20.6V1.6"/></svg>
           </button>
         </div>
         <div class="seg" id="modes" role="group" aria-label="Mode">
