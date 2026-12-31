@@ -16,7 +16,9 @@ The questions come from twenty much-used progressions, kept to the seven triads 
 The two-point intervallic function shapes (3, 5, 7, their flats, the blueprint and chromatic completions, octaves), drawn as horizontal fretboards with the nut on the left: the 48 main shapes, each function orbiting one root, and the optional extras. Pick a root note and every shape transposes to it, with the fret window, numbers and markers recomputed (shapes that would fall below the nut move up an octave). Tap a shape to hear the root and then the interval sounded above it.
 
 **Intervals by ear** (`interval-familiarization/`)
-The twelve ascending intervals inside an octave, each playable from C, with the opening notes (and rhythm) of tunes that begin with that interval. Public-domain and traditional tunes only; short original practice phrases fill the gaps, with the well-known recordings named in text. Add your own openers in `data.js` as semitone offsets and beat lengths.
+Two modes. *Learn* shows the twelve intervals inside an octave, each playable from any root, with the opening notes (and rhythm) of tunes that begin with that interval. Three note symbols in the bar, beside the Learn / Quiz switch, pick how an interval is played: its two notes ascending and then together, descending and then together, or only together (harmonic). Public-domain and traditional tunes only; short original practice phrases fill the gaps, with the well-known recordings named in text. Add your own openers in `data.js` as semitone offsets and beat lengths.
+
+*Quiz* plays a random interval from the chosen root in the chosen style, to be picked from the twelve names. A wrong pick plays the interval that was picked and is struck out, and can be pressed again to hear it as often as wanted; the question stays. The right pick spells the interval and offers the next, with a count of those answered right first time. The intervals of the major scale are named in gold, as on their cards. A hint button uncovers the song openers that begin with the interval without naming it; the minor and major 7th have no transcribed tune, so their hint lists the named recordings instead. The song openers always ascend, whichever play style is chosen. Open the page at `#quiz` to land in the quiz.
 
 **Circle of fifths** (`circle-of-fifths/`)
 Two modes. *Learn* draws the circle as an SVG: major keys on the outer cog, relative minors and vii° chords inside, key signatures on tabs around the rim, with the one sharp or flat each key adds picked out in colour. Under it, the order of sharps and flats; beside them (below, in a narrow window), a table of the seven diatonic chords in all thirteen major keys (F♯ and G♭ both listed). Pick a key on the circle or in the table and the outline wraps its seven chords.
@@ -54,7 +56,7 @@ guitar-intervals/
 interval-familiarization/
   index.html                markup and styles
   data.js                   the intervals and their song openers
-  page.js                   cards and rhythmic playback
+  page.js                   cards, quiz and rhythmic playback
 circle-of-fifths/
   index.html                markup and styles
   data.js                   the thirteen keys, their signatures and chords; answer checking
