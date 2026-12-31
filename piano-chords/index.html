@@ -13,8 +13,9 @@
 /* Layout: one reading column. The settings sit in a dark bar, as on the other pages: the keys in
    circle-of-fifths order, the quiz's own settings while the quiz is on, and Learn / Quiz at the right end.
    Learn: chords, scale, relative minor, degree table.
-   Quiz: one card. A row of boxes, one per chord of the progression being played, each with a speaker
-   under it; the prompt and score; undo and check; then the seven Roman numerals to answer with. */
+   Quiz: one card. The key, centred over a row of boxes, one per chord of the progression being played,
+   each with a speaker under it; the prompt and score; undo and check; then the seven Roman numerals
+   to answer with. */
 :root{
   --bg:#F5F6F9; --surface:#FFFFFF; --fg:#151821; --muted:#5B6172; --line:#DDE0E8;
   --root:#3442C2; --tone:#A9B4F7; --tone-ink:#1C2470; --root-ink:#FFFFFF;
@@ -133,7 +134,9 @@ tr.rel td{background:var(--minor-soft)}
 .qbtn.main{background:var(--root);border-color:var(--root);color:var(--root-ink)}
 .qbtn.main:hover:enabled{filter:brightness(1.1)}
 .qbtn.sounding{border-color:var(--root);color:var(--root)}
-/* one box per chord, a speaker under each */
+/* the key the progression is in, centred over one box per chord, a speaker under each */
+.qrow{display:flex;flex-direction:column;gap:10px}
+.qkey{text-align:center;font:700 1.25rem/1.2 var(--display)}
 .boxes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .slot{flex:0 1 96px;min-width:70px;display:flex;flex-direction:column;gap:4px}
 .box{height:70px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:700 1.5rem/1 var(--display);cursor:pointer}
@@ -153,7 +156,6 @@ tr.rel td{background:var(--minor-soft)}
 .qmid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .qprompt{display:flex;flex-direction:column;align-items:center;text-align:center}
 .qprompt b{font:700 1.15rem/1.3 var(--display)}
-.qprompt span{font:500 1rem/1.3 var(--display);color:var(--muted)}
 .score{justify-self:end;text-align:right;font:500 .8rem/1.3 var(--mono);color:var(--muted)}
 .qedit{display:flex;justify-content:center;gap:8px}
 /* the seven numerals of the scale, each under the key that writes it */
@@ -228,10 +230,13 @@ tr.rel td{background:var(--minor-soft)}
           <button type="button" class="qbtn main" id="replay">▶ Play</button>
         </div>
       </div>
-      <div class="boxes" id="boxes"></div>
+      <div class="qrow">
+        <div class="qkey" id="qkey" aria-live="polite"></div>
+        <div class="boxes" id="boxes"></div>
+      </div>
       <div class="qmid">
         <span></span>
-        <div class="qprompt" aria-live="polite"><b id="qprompt"></b><span id="qkey"></span></div>
+        <div class="qprompt" aria-live="polite"><b id="qprompt"></b></div>
         <span class="score" id="score"></span>
       </div>
       <div class="qedit">
