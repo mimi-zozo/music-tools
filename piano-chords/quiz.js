@@ -135,7 +135,15 @@ export function initQuiz({ pitches, keyName }) {
       box.className = 'box' + (told ? ' told' : right[i] ? ' right' : wrong[i] ? ' wrong' : '') + (!over && i === at ? ' current' : '');
       box.setAttribute('aria-label', `Chord ${i + 1}: ${written[i] === null ? 'not named yet' : text}${told ? '' : right[i] ? ', right' : wrong[i] ? ', wrong' : ''}`);
     });
-    $('qprompt').textContent = over ? (told ? 'Answer shown' : 'All named') : `Name chord ${at + 1} of ${count}`;
+    if (over) {
+      $('qprompt').textContent = told ? 'Answer shown' : 'All named';
+    } else {
+      // "Name chord 2 of 4", the 2 coloured like the ring round the box in hand
+      const now = document.createElement('span');
+      now.className = wrong[at] ? 'now wrong' : 'now';
+      now.textContent = at + 1;
+      $('qprompt').replaceChildren('Name chord ', now, ` of ${count}`);
+    }
     $('qkey').textContent = keyName(mode);
     $('score').textContent = asked ? `${firstTry} of ${asked} right first time` : '';
     $('check').hidden = over;
