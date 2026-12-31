@@ -112,6 +112,7 @@ function setMode(mode) {
   const quizzing = mode === 'quiz';
   document.querySelectorAll('.learn').forEach((el) => { el.hidden = quizzing; });
   $('quizview').hidden = !quizzing;
+  $('qset').hidden = !quizzing;   // the quiz's settings join the keys in the bar
   $('mode-learn').setAttribute('aria-pressed', !quizzing);
   $('mode-quiz').setAttribute('aria-pressed', quizzing);
   $('lede').textContent = LEDE[mode];

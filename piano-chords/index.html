@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: one reading column; key picker in circle-of-fifths order with a Learn / Quiz switch at the right end of its row.
+/* Layout: one reading column. The settings sit in a dark bar, as on the other pages: the keys in
+   circle-of-fifths order, the quiz's own settings while the quiz is on, and Learn / Quiz at the right end.
    Learn: chords, scale, relative minor, degree table.
    Quiz: one card. A row of boxes, one per chord of the progression being played, each with a speaker
    under it; the prompt and score; undo and check; then the seven Roman numerals to answer with. */
@@ -19,6 +20,8 @@
   --root:#3442C2; --tone:#A9B4F7; --tone-ink:#1C2470; --root-ink:#FFFFFF;
   --minor:#B4572E; --minor-soft:#F6DCCD;
   --root-soft:rgba(52,66,194,.10); --ok:#1E8A6E; --ok-soft:rgba(30,138,110,.13); --bad:#D43C3C; --bad-soft:rgba(212,60,60,.14);
+  --rule-bg:#17191E; --rule-fg:#F2F3F5; --rule-dim:#8E95A3; --rule-line:rgba(255,255,255,.14);
+  --bar-root:#5562E0; --bar-root-ink:#FFFFFF; --bar-minor:#F09A6E;
   --key-w:#FFFFFF; --key-b:#1B1D24; --key-edge:#9CA1AE;
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
@@ -29,12 +32,16 @@
   --root:#7D8BFF; --tone:#3F4BA8; --tone-ink:#E6E9FF; --root-ink:#0D1030;
   --minor:#F09A6E; --minor-soft:#3A2418;
   --root-soft:rgba(125,139,255,.14); --ok:#3FC9A3; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.16);
+  --rule-bg:#1C2027; --rule-fg:#F2F3F5; --rule-dim:#7D8594; --rule-line:rgba(255,255,255,.12);
+  --bar-root:#7D8BFF; --bar-root-ink:#0D1030; --bar-minor:#F09A6E;
   --key-w:#E4E6EC; --key-b:#14161C; --key-edge:#6B7080; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#101219; --surface:#181B24; --fg:#E8EAF0; --muted:#9AA0B1; --line:#2A2F3C;
   --root:#7D8BFF; --tone:#3F4BA8; --tone-ink:#E6E9FF; --root-ink:#0D1030;
   --minor:#F09A6E; --minor-soft:#3A2418;
   --root-soft:rgba(125,139,255,.14); --ok:#3FC9A3; --ok-soft:rgba(63,201,163,.13); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.16);
+  --rule-bg:#1C2027; --rule-fg:#F2F3F5; --rule-dim:#7D8594; --rule-line:rgba(255,255,255,.12);
+  --bar-root:#7D8BFF; --bar-root-ink:#0D1030; --bar-minor:#F09A6E;
   --key-w:#E4E6EC; --key-b:#14161C; --key-edge:#6B7080; color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
 main{max-width:1440px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
@@ -44,26 +51,37 @@ h2{font:500 1.4rem/1.2 var(--display);margin:0 0 4px}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:14px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
 .sub{color:var(--muted);font-size:.92rem;margin:0 0 14px}
-.picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.picker button{font:500 1rem var(--display);min-width:52px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
-.picker button small{font:400 .68rem var(--mono);color:var(--muted)}
-.picker button:hover{border-color:var(--root)}
-.picker button:focus-visible{outline:2px solid var(--root);outline-offset:2px}
-.picker button[aria-pressed="true"]{background:var(--root);border-color:var(--root);color:var(--root-ink)}
-.picker button[aria-pressed="true"] small{color:var(--root-ink);opacity:.8}
-.picker .rm{font:500 .78rem var(--mono);color:var(--minor);margin:2px 0 1px}
-.picker button[aria-pressed="true"] .rm{color:var(--root-ink);opacity:.9}
+/* the settings bar: dark in both themes, like the root bars on the other pages */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:10px;padding:14px 18px;border-radius:16px;background:var(--rule-bg);color:var(--rule-fg)}
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.picker button{font:500 1rem var(--display);min-width:52px;padding:8px 12px;border-radius:8px;border:1px solid var(--rule-line);background:transparent;color:var(--rule-fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.picker button small{font:400 .68rem var(--mono);color:var(--rule-dim)}
+.picker button:hover{border-color:var(--bar-root)}
+.picker button:focus-visible{outline:2px solid var(--bar-root);outline-offset:2px}
+.picker button[aria-pressed="true"]{background:var(--bar-root);border-color:var(--bar-root);color:var(--bar-root-ink)}
+.picker button[aria-pressed="true"] small{color:var(--bar-root-ink);opacity:.8}
+.picker .rm{font:500 .78rem var(--mono);color:var(--bar-minor);margin:2px 0 1px}
+.picker button[aria-pressed="true"] .rm{color:var(--bar-root-ink);opacity:.9}
 .picklabel{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:18px}
-/* the keys, with Learn / Quiz at the right end of their row */
-.pickrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:18px}
-.pickrow .picker{margin-top:0}
+/* the switches in the bar: Learn / Quiz at its right end, and the quiz's own settings while it is on */
 #modes{margin-left:auto}
-.seg{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:var(--line)}
-.seg button{font:700 1rem/1.2 var(--display);padding:8px 20px;border-radius:8px;border:0;background:transparent;color:var(--fg);cursor:pointer}
-.seg button:hover:enabled{background:var(--surface)}
-.seg button:focus-visible{outline:2px solid var(--root);outline-offset:2px}
-.seg button[aria-pressed="true"]{background:var(--root);color:var(--root-ink)}
+.seg{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:var(--rule-line)}
+.seg button{font:700 1rem/1.2 var(--display);padding:8px 20px;border-radius:8px;border:0;background:transparent;color:var(--rule-fg);cursor:pointer}
+.seg button:hover:enabled{background:var(--rule-line)}
+.seg button:focus-visible{outline:2px solid var(--bar-root);outline-offset:2px}
+.seg button[aria-pressed="true"]{background:var(--bar-root);color:var(--bar-root-ink)}
 .seg button:disabled{opacity:.35;cursor:default}
+.qset{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.field{display:flex;align-items:center;gap:10px}
+.qlabel{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--rule-dim);white-space:nowrap}
+.stepper button{padding:8px 14px}
+.stepper output{min-width:28px;text-align:center;font:700 1rem/1.2 var(--display)}
+@media (max-width:560px){
+  .bar{padding:12px 14px;gap:10px 16px}
+  .picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}   /* the twelve keys in two rows of six */
+  .picker button{min-width:0;padding:8px 2px}
+  .seg button{padding:8px 14px}
+}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -103,11 +121,6 @@ tr.rel td{background:var(--minor-soft)}
 .scalebar .steps{margin-top:0}
 
 /* ---------- quiz ---------- */
-.qset{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:14px}
-.field{display:flex;align-items:center;gap:10px}
-.qlabel{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.stepper button{padding:8px 14px}
-.stepper output{min-width:28px;text-align:center;font:700 1rem/1.2 var(--display)}
 /* the card is as wide as the page column, its contents in a centred column */
 .qcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .qcard>*{width:100%;max-width:860px}
@@ -175,8 +188,25 @@ tr.rel td{background:var(--minor-soft)}
     <h1 id="title">C major</h1>
     <p class="lede" id="lede">Pick a key to see its seven chords, the scale on the keyboard, its relative minor, and what each scale degree is called.</p>
     <div class="picklabel">Major keys in circle-of-fifths order, with relative minor</div>
-    <div class="pickrow">
+    <div class="bar">
       <div class="picker" id="picker" role="group" aria-label="Choose a major key"></div>
+      <div class="qset" id="qset" role="group" aria-label="Quiz settings" hidden>
+        <div class="field">
+          <span class="qlabel">Chords</span>
+          <div class="seg stepper" role="group" aria-label="Number of chords">
+            <button type="button" id="q-less" aria-label="One chord fewer">−</button>
+            <output id="q-length" aria-live="polite">4</output>
+            <button type="button" id="q-more" aria-label="One chord more">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="qlabel">Scale</span>
+          <div class="seg" id="q-scale" role="group" aria-label="Scale">
+            <button type="button" data-scale="major" aria-pressed="true">Major</button>
+            <button type="button" data-scale="minor" aria-pressed="false">Minor</button>
+          </div>
+        </div>
+      </div>
       <div class="seg" id="modes" role="group" aria-label="Mode">
         <button type="button" id="mode-learn" aria-pressed="true">Learn</button>
         <button type="button" id="mode-quiz" aria-pressed="false">Quiz</button>
@@ -190,23 +220,6 @@ tr.rel td{background:var(--minor-soft)}
   </section>
 
   <section class="quiz" id="quizview" aria-label="Chord progression quiz" hidden>
-    <div class="qset">
-      <div class="field">
-        <span class="qlabel">Chords</span>
-        <div class="seg stepper" role="group" aria-label="Number of chords">
-          <button type="button" id="q-less" aria-label="One chord fewer">−</button>
-          <output id="q-length" aria-live="polite">4</output>
-          <button type="button" id="q-more" aria-label="One chord more">+</button>
-        </div>
-      </div>
-      <div class="field">
-        <span class="qlabel">Scale</span>
-        <div class="seg" id="q-scale" role="group" aria-label="Scale">
-          <button type="button" data-scale="major" aria-pressed="true">Major</button>
-          <button type="button" data-scale="minor" aria-pressed="false">Minor</button>
-        </div>
-      </div>
-    </div>
     <div class="qcard" id="quizcard">
       <div class="qtop">
         <button type="button" class="qbtn" id="tell">Tell me</button>
