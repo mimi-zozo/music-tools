@@ -6,7 +6,11 @@ Five small interactive pages, live at <https://mimi-zozo.github.io/music-tools/>
 A digital version of the paper musical slide rule. Drag the key ruler and every mode, scale and chord re-spells itself under fixed interval windows. Tap a scale to hear it climb, tap a chord to hear it ring. Covers the seven major modes, the seven harmonic-minor modes, pentatonics, melodic minor, whole-tone and diminished scales, and 23 chord types.
 
 **Piano chord scales** (`piano-chords/`)
-Pick a major key and see its seven diatonic chords on a keyboard, the scale with its whole/half-step pattern, the relative minor with its chords, and what each scale degree is called and does.
+Two modes. *Learn*: pick a major key and see its seven diatonic chords on a keyboard, the scale with its whole/half-step pattern, the relative minor with its chords, and what each scale degree is called and does.
+
+*Quiz* plays a chord progression in the picked key, two to eight chords long, in major or the relative minor, and asks for each chord's Roman numeral. The boxes are filled left to right (keys 1 to 7) and checked together (Enter). A right chord settles; a wrong one stays open, and tapping it plays what was written against the speaker under it, which plays what was played. *Play reference* sounds I–IV–V–I to plant the tonic, and *Tell me* shows the answer.
+
+The questions come from twenty much-used progressions, kept to the seven triads of the scale (natural minor), in `progressions.js`. One of the right length is asked whole, a longer one gives a run of its chords, and a shorter one is carried on by the chord-flow chart from harmony textbooks, so neighbouring chords always make a usual move.
 
 **Guitar interval shapes** (`guitar-intervals/`)
 The two-point intervallic function shapes (3, 5, 7, their flats, the blueprint and chromatic completions, octaves), drawn as horizontal fretboards with the nut on the left: the 48 main shapes, each function orbiting one root, and the optional extras. Pick a root note and every shape transposes to it, with the fret window, numbers and markers recomputed (shapes that would fall below the nut move up an octave). Tap a shape to hear the root and then the interval sounded above it.
@@ -34,7 +38,9 @@ piano-chords/
   index.html                markup and styles
   data.js                   chord qualities and degree names
   keyboard.js               SVG keyboard renderer
-  page.js                   rendering and playback
+  progressions.js           the quiz's twenty progressions, the chord-flow chart, dealing questions
+  quiz.js                   the chord-progression quiz
+  page.js                   rendering, playback and the switch to the quiz
 guitar-intervals/
   index.html                markup and styles
   data.js                   every shape as string/fret pairs, plus the section layout
