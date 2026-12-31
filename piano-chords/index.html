@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: one reading column; key picker in circle-of-fifths order with a Learn / Quiz switch beside it.
+/* Layout: one reading column; key picker in circle-of-fifths order with a Learn / Quiz switch at the right end of its row.
    Learn: chords, scale, relative minor, degree table.
    Quiz: one card. A row of boxes, one per chord of the progression being played, each with a speaker
    under it; the prompt and score; undo and check; then the seven Roman numerals to answer with. */
@@ -54,9 +54,10 @@ h2{font:500 1.4rem/1.2 var(--display);margin:0 0 4px}
 .picker .rm{font:500 .78rem var(--mono);color:var(--minor);margin:2px 0 1px}
 .picker button[aria-pressed="true"] .rm{color:var(--root-ink);opacity:.9}
 .picklabel{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:18px}
-/* the keys, with Learn / Quiz beside them */
+/* the keys, with Learn / Quiz at the right end of their row */
 .pickrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:18px}
 .pickrow .picker{margin-top:0}
+#modes{margin-left:auto}
 .seg{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:var(--line)}
 .seg button{font:700 1rem/1.2 var(--display);padding:8px 20px;border-radius:8px;border:0;background:transparent;color:var(--fg);cursor:pointer}
 .seg button:hover:enabled{background:var(--surface)}
