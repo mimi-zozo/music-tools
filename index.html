@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Interactive music theory tools: a musical slide rule for scales, modes and chords, major-key chord scales on the piano, two-point interval shapes on the guitar neck, intervals by ear with song openers, and the circle of fifths with a quiz on the chords of every key.">
+<meta name="description" content="Interactive music theory tools: a musical slide rule for scales, modes and chords, major-key chord scales on the piano, two-point interval shapes on the guitar neck, intervals by ear with song openers, the circle of fifths with a quiz on the chords of every key, and a fretboard trainer for the notes on the neck.">
 <title>Music Theory Tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --amber:#D6731A; --amber-soft:rgba(214,115,26,.16);
   --indigo:#3442C2; --indigo-soft:rgba(52,66,194,.14);
-  --teal:#1E8A6E; --rose:#B8407A; --gold:#B58300;
+  --teal:#1E8A6E; --rose:#B8407A; --gold:#B58300; --sky:#0B7CA6;
   --nat:#FFFFFF; --acc:#1E2127;
   --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
   --body:"IBM Plex Sans",system-ui,sans-serif;
@@ -22,11 +22,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
-  --amber:#F0A040; --amber-soft:rgba(240,160,64,.18); --indigo:#7D8BFF; --indigo-soft:rgba(125,139,255,.16); --teal:#3FC9A3; --rose:#F27AB3; --gold:#F2C14E;
+  --amber:#F0A040; --amber-soft:rgba(240,160,64,.18); --indigo:#7D8BFF; --indigo-soft:rgba(125,139,255,.16); --teal:#3FC9A3; --rose:#F27AB3; --gold:#F2C14E; --sky:#4FC3EE;
   --nat:#E6E9EE; --acc:#2A2F38; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1114; --surface:#171A20; --ink:#ECEEF2; --muted:#8B93A3; --line:#2A2F38;
-  --amber:#F0A040; --amber-soft:rgba(240,160,64,.18); --indigo:#7D8BFF; --indigo-soft:rgba(125,139,255,.16); --teal:#3FC9A3; --rose:#F27AB3; --gold:#F2C14E;
+  --amber:#F0A040; --amber-soft:rgba(240,160,64,.18); --indigo:#7D8BFF; --indigo-soft:rgba(125,139,255,.16); --teal:#3FC9A3; --rose:#F27AB3; --gold:#F2C14E; --sky:#4FC3EE;
   --nat:#E6E9EE; --acc:#2A2F38; color-scheme:dark}
 *{box-sizing:border-box}
 html{color-scheme:light dark}
@@ -51,12 +51,12 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .tool .go{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--hue);margin-top:auto}
 .preview{height:120px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .preview svg{display:block;max-width:100%;height:auto}
-.slide{--hue:var(--amber)}.piano{--hue:var(--indigo)}.intervals{--hue:var(--teal)}.ear{--hue:var(--rose)}.fifths{--hue:var(--gold)}
+.slide{--hue:var(--amber)}.piano{--hue:var(--indigo)}.intervals{--hue:var(--teal)}.ear{--hue:var(--rose)}.fifths{--hue:var(--gold)}.fretboard{--hue:var(--sky)}
 </style>
-<style>html{scrollbar-gutter:stable}.sitenav{box-sizing:border-box;width:100%;height:48px;margin:0;padding:0 16px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}.sitenav a{color:inherit;opacity:.6;text-decoration:none;white-space:nowrap}.sitenav a:hover,.sitenav a[aria-current]{opacity:1}.sitenav span{opacity:.35}</style>
+<style>html{scrollbar-gutter:stable}.sitenav{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:9px 16px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}.sitenav a{color:inherit;opacity:.6;text-decoration:none;white-space:nowrap}.sitenav a:hover,.sitenav a[aria-current]{opacity:1}.sitenav span{opacity:.35}</style>
 </head>
 <body>
-<nav class="sitenav" aria-label="Site"><a href="./" aria-current="page">Home</a><span>·</span><a href="./music-slide-rule/">Scotty West's slide rule</a><span>·</span><a href="./piano-chords/">Piano chord scales</a><span>·</span><a href="./guitar-intervals/">Interval shapes</a><span>·</span><a href="./interval-familiarization/">Intervals by ear</a><span>·</span><a href="./circle-of-fifths/">Circle of fifths</a></nav>
+<nav class="sitenav" aria-label="Site"><a href="./" aria-current="page">Home</a><span>·</span><a href="./music-slide-rule/">Scotty West's slide rule</a><span>·</span><a href="./piano-chords/">Piano chord scales</a><span>·</span><a href="./guitar-intervals/">Interval shapes</a><span>·</span><a href="./interval-familiarization/">Intervals by ear</a><span>·</span><a href="./circle-of-fifths/">Circle of fifths</a><span>·</span><a href="./fretboard-trainer/">Fretboard trainer</a></nav>
 <div class="wrap">
   <header>
     <h1><small>Interactive</small>Music theory tools</h1>
@@ -172,6 +172,22 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
       <h2>Circle of fifths</h2>
       <p>The circle with its key signatures, the order of sharps and flats, and the seven chords of every major key in one table. Then a quiz: name a key's sharps or flats and type its chords from memory.</p>
       <span class="go">Open the circle of fifths →</span>
+    </a>
+    <a class="tool fretboard" href="./fretboard-trainer/">
+      <div class="preview" aria-hidden="true">
+        <svg viewBox="0 0 300 80" width="300" height="80">
+          <g font-family="Bricolage Grotesque, sans-serif" font-size="9" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="38" y="17">E</text><text x="38" y="28">B</text><text x="38" y="39">G</text><text x="38" y="50">D</text><text x="38" y="61">A</text><text x="38" y="72">E</text></g>
+          <rect x="50" y="8" width="220" height="64" rx="2" fill="var(--nat)"/>
+          <line x1="51.5" y1="8" x2="51.5" y2="72" stroke="var(--acc)" stroke-width="3"/>
+          <g stroke="var(--line)" stroke-width="2"><line x1="94" y1="8" x2="94" y2="72"/><line x1="138" y1="8" x2="138" y2="72"/><line x1="182" y1="8" x2="182" y2="72"/><line x1="226" y1="8" x2="226" y2="72"/><line x1="270" y1="8" x2="270" y2="72"/></g>
+          <g stroke="var(--acc)"><line x1="50" y1="14" x2="270" y2="14" stroke-width=".8"/><line x1="50" y1="25" x2="270" y2="25" stroke-width="1"/><line x1="50" y1="36" x2="270" y2="36" stroke-width="1.2"/><line x1="50" y1="47" x2="270" y2="47" stroke-width="1.4"/><line x1="50" y1="58" x2="270" y2="58" stroke-width="1.6"/><line x1="50" y1="69" x2="270" y2="69" stroke-width="1.8"/></g>
+          <circle cx="160" cy="41.5" r="4" fill="var(--line)"/><circle cx="248" cy="41.5" r="4" fill="var(--line)"/>
+          <circle cx="116" cy="58" r="9" fill="#0B7CA6"/><text x="116" y="61.5" font-family="Bricolage Grotesque, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">?</text>
+        </svg>
+      </div>
+      <h2>Fretboard trainer</h2>
+      <p>Learn the notes on the neck: name the note at a spot or find a note on a string, on 12 or 24 frets, with extra strings and any tuning. Practise untimed, or play a three-lives game against the clock.</p>
+      <span class="go">Open the fretboard trainer →</span>
     </a>
   </div>
 
