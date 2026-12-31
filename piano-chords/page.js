@@ -1,10 +1,13 @@
 // The chord-scale page: key picker, the seven diatonic chords, the scale, the
 // relative minor and the degree table, all re-rendered when the key changes.
+// A switch beside the keys swaps all of that for a quiz on chord progressions in the
+// picked key (quiz.js).
 
 import { FIFTHS, keyById, MAJOR_STEPS } from '../shared/keys.js';
 import { playChord, playScale } from '../shared/audio.js';
 import { keyboard } from './keyboard.js';
 import { STEPS, MAJ_RN, MAJ_Q, MIN_RN, MIN_Q, DEGREES, qualitySuffix } from './data.js';
+import { initQuiz } from './quiz.js';
 
 let cur = null;
 const $ = (id) => document.getElementById(id);
@@ -86,4 +89,40 @@ $('minor').addEventListener('click', (e) => {
   soundChord(triad(cur, +b.dataset.mi + 5).map((x) => x - 12));
 });
 
+/* ---------- quiz ---------- */
+
+/** A chord of the picked key for the quiz, as MIDI notes: degree `d` (0 to 6) of the major
+ *  scale, or of its relative minor an octave lower as the chips above play it. The chords on
+ *  degrees 5, 6 and 7 go under the tonic, so that roots stay within an octave of each other. */
+function quizChord(mode, d) {
+  const up = triad(cur, mode === 'major' ? d : d + 5).map((x) => base() + x - (mode === 'major' ? 0 : 12));
+  return d >= 4 ? up.map((x) => x - 12) : up;
+}
+const quiz = initQuiz({
+  pitches: quizChord,
+  keyName: (mode) => (mode === 'major' ? `${cur.notes[0]} major` : `${cur.notes[5]} minor`),
+});
+
+const LEDE = {
+  learn: 'Pick a key to see its seven chords, the scale on the keyboard, its relative minor, and what each scale degree is called.',
+  quiz: 'Pick a key, listen to the progression, and name each of its chords by Roman numeral.',
+};
+
+function setMode(mode) {
+  const quizzing = mode === 'quiz';
+  document.querySelectorAll('.learn').forEach((el) => { el.hidden = quizzing; });
+  $('quizview').hidden = !quizzing;
+  $('mode-learn').setAttribute('aria-pressed', !quizzing);
+  $('mode-quiz').setAttribute('aria-pressed', quizzing);
+  $('lede').textContent = LEDE[mode];
+  if (quizzing) quiz.open(); else quiz.close();
+  try { localStorage.setItem('piano-mode', mode); } catch (_) { /* no storage */ }
+}
+$('mode-learn').addEventListener('click', () => setMode('learn'));
+$('mode-quiz').addEventListener('click', () => setMode('quiz'));
+window.addEventListener('hashchange', () => quiz.keyChanged());   // after render() above has taken the new key
+
 fromHash();
+let lastMode = 'learn';
+try { if (localStorage.getItem('piano-mode') === 'quiz') lastMode = 'quiz'; } catch (_) { /* no storage */ }
+setMode(lastMode);
