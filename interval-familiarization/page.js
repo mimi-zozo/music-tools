@@ -211,6 +211,7 @@ function pick(iv, b) {
 const answerButtons = INTERVALS.map((iv) => {
   const b = document.createElement('button');
   b.type = 'button'; b.id = `ans-${iv.id}`; b.textContent = iv.name;
+  if (iv.major) b.className = 'major';   // named in gold, like its card
   b.addEventListener('click', () => pick(iv, b));
   $('answers').appendChild(b);
   return b;
@@ -222,7 +223,7 @@ function deal() {
   let iv;
   do { iv = INTERVALS[Math.floor(Math.random() * INTERVALS.length)]; } while (iv === question);
   question = iv; solved = false; missed = false;
-  answerButtons.forEach((b) => { b.disabled = false; b.removeAttribute('aria-disabled'); b.className = ''; });
+  answerButtons.forEach((b) => { b.disabled = false; b.removeAttribute('aria-disabled'); b.classList.remove('wrong', 'right'); });
   say('', '');
   showHint(false);
   const box = $('hintbox');
