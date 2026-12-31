@@ -1,11 +1,10 @@
 // Draws the neck as a grid of buttons: one row per string, highest at the top the way
 // tablature is written, one column per fret, nut on the left. The column left of the nut
-// holds each string's tuning and stays in view when a long neck scrolls sideways. Under the
-// lowest string a "+" adds another one below it, and a "−" takes the lowest away again.
-// Frets are switched off until a question lights up a string to be tapped.
+// holds each string's tuning and stays in view when a long neck scrolls sideways. Frets are
+// switched off until a question lights up a string to be tapped.
 
 import { NOTES } from '../shared/keys.js';
-import { MIN_STRINGS, MAX_STRINGS, SINGLE_INLAYS, DOUBLE_INLAYS, mod12, sharpName, stringOrdinal } from './data.js';
+import { SINGLE_INLAYS, DOUBLE_INLAYS, mod12, sharpName, stringOrdinal } from './data.js';
 
 const make = (tag, className, text) => {
   const n = document.createElement(tag);
@@ -14,15 +13,16 @@ const make = (tag, className, text) => {
   return n;
 };
 
-/** Fill `root` with the neck for `strings` (lowest first) and `frets`. `on.tune(s, pc)`,
- *  `on.add()` and `on.remove()` report what was asked for; the page changes the strings and
- *  draws again. `on.fret(s, fret)` reports a tap on a live fret. Returns handles for marking
- *  the neck and for putting focus back after a redraw. */
+/** Fill `root` with the neck for `strings` (lowest first) and `frets`. `on.tune(s, pc)`
+ *  reports a new open note picked for a string; the page changes the string and draws again.
+ *  `on.fret(s, fret)` reports a tap on a live fret. Returns handles for marking the neck and
+ *  for putting focus back after a redraw. */
 export function drawBoard(root, strings, frets, on) {
   const count = strings.length;
   root.replaceChildren();
   root.style.setProperty('--frets', frets);
   root.style.setProperty('--strings', count);
+  root.dataset.frets = frets;   // the styles give a longer neck narrower frets
 
   // the wood, then the inlay dots, under everything else
   const neck = make('div', 'neck');
@@ -80,23 +80,7 @@ export function drawBoard(root, strings, frets, on) {
     root.appendChild(row);
   }
 
-  // under the lowest string: add or remove a string, then the fret numbers
-  const tools = make('div', 'stringtools');
-  tools.style.gridRow = count + 1;
-  const add = make('button', '', '+');
-  add.type = 'button'; add.id = 'addstring';
-  add.title = 'Add a lower string';
-  add.setAttribute('aria-label', 'Add a lower string');
-  add.disabled = count >= MAX_STRINGS;
-  add.addEventListener('click', () => on.add());
-  const drop = make('button', '', '−');
-  drop.type = 'button'; drop.id = 'dropstring';
-  drop.title = 'Remove the lowest string';
-  drop.setAttribute('aria-label', 'Remove the lowest string');
-  drop.disabled = count <= MIN_STRINGS;
-  drop.addEventListener('click', () => on.remove());
-  tools.append(add, drop);
-  root.appendChild(tools);
+  // fret numbers under the marker frets
   for (let f = 1; f <= frets; f++) {
     const marked = SINGLE_INLAYS.includes(f) || DOUBLE_INLAYS.includes(f);
     const no = make('div', 'fretno', marked ? f : '');
@@ -138,10 +122,5 @@ export function drawBoard(root, strings, frets, on) {
       wrap.scrollTo({ left: wrap.scrollLeft + (c.left + c.right) / 2 - (left + w.right) / 2, behavior: calm ? 'auto' : 'smooth' });
     },
     focusTune: (s) => selects[s] && selects[s].focus(),
-    /** Focus "+" or "−", whichever of the two is still usable, preferring the one named. */
-    focusTool: (which) => {
-      const [first, second] = which === 'add' ? [add, drop] : [drop, add];
-      (first.disabled ? second : first).focus();
-    },
   };
 }

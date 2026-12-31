@@ -11,9 +11,11 @@
 <style>html{color-scheme:light dark}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: a dark settings bar, then one card: the question, the neck, and twelve note names to
-   answer with. The neck is a horizontal fretboard with the nut on the left and the lowest string
-   at the bottom, each string's tuning on its left, and a "+" under the lowest string for adding
-   another. A question either marks a spot to be named or lights a string to be tapped. In the
+   answer with. The bar sets the frets, the number of strings, the kinds of question and the mode.
+   The neck is a horizontal fretboard with the nut on the left and the lowest string at the
+   bottom, each string's tuning on its left. It always fits the card when there is room for its
+   narrowest frets, and scrolls sideways only when there is not (a phone, mostly).
+   A question either marks a spot to be named or lights a string to be tapped. In the
    game, three hearts, the score and a draining bar sit with the question. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
@@ -54,6 +56,11 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .seg button:hover{background:var(--rule-line)}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+/* the number of strings: − count + */
+.stepper{align-items:center}
+.stepper button{padding:8px 15px;font-size:20px;line-height:19.2px}   /* bigger signs, same height as the other switches */
+.stepper button:disabled{opacity:.35;cursor:default;background:transparent}
+.stepper output{min-width:30px;text-align:center;font:700 16px/1.2 var(--display)}
 /* the kinds of question: separate tick boxes, since both can be on at once */
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .checks button{display:flex;align-items:center;gap:8px;font:700 16px/1.2 var(--display);padding:9px 14px 9px 11px;border-radius:10px;border:1px solid var(--rule-line);background:transparent;color:var(--rule-fg);cursor:pointer}
@@ -88,18 +95,23 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 /* the neck: a grid with one row per string (highest at the top) and one column per fret. The
    first column holds the tunings and stays put when a long neck scrolls sideways. */
 .boardwrap{overflow-x:auto;margin:-6px 0;padding:6px 0}
-.board{--labw:100px;--rowh:40px;--fretmin:46px;display:grid;
+.board{--labw:76px;--rowh:40px;--fretmin:46px;display:grid;
   grid-template-columns:var(--labw) repeat(var(--frets),minmax(var(--fretmin),1fr));
   grid-template-rows:repeat(var(--strings),var(--rowh)) auto;
-  /* as wide as its frets need, so the tuning column has a box to stick inside when the neck is
-     wider than the window; otherwise it fills the card, up to 96px a fret */
-  width:max-content;min-width:min(100%,calc(var(--labw) + var(--frets) * 96px))}
+  /* fills the card, up to 96px a fret, and never goes narrower than its frets' minimum: below
+     that it is wider than the card and scrolls, the tuning column sticking inside its box */
+  width:100%;min-width:calc(var(--labw) + var(--frets) * var(--fretmin));max-width:calc(var(--labw) + var(--frets) * 96px);
+  margin-inline:auto}   /* a short neck sits in the middle of a wide card, over the note names */
+.board[data-frets="24"]{--fretmin:34px}   /* narrower frets, so the long neck fits windows from about 1000px */
 .neck{grid-column:2/-1;background:var(--board);border-left:6px solid var(--string);border-radius:0 3px 3px 0}
 .inlay{pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--inlay) 0 6px,transparent 6.5px)}
 .inlay.double{background:radial-gradient(circle at 50% 30%,var(--inlay) 0 6px,transparent 6.5px),radial-gradient(circle at 50% 70%,var(--inlay) 0 6px,transparent 6.5px)}
 .row{display:contents}
 .cell{position:relative;min-width:0;padding:0;border:0;border-right:2.5px solid var(--fret);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .cell::before{content:"";position:absolute;left:0;right:-2.5px;top:50%;height:var(--th);margin-top:calc(var(--th) / -2);background:var(--string);border-radius:1px;pointer-events:none}
+/* the string runs over each fret wire to the next fret, except past the last one: there the overhang
+   could land a pixel outside the scroll box and bring up a scrollbar on a neck that fits */
+.cell:last-child::before{right:0}
 .cell:disabled{cursor:default}
 .cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
 /* marks on a fret: the spot being asked about, and right and wrong answers */
@@ -113,25 +125,16 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .cell:enabled:hover:not(:has(.dot))::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--accent);opacity:.7;pointer-events:none}
 
 /* tunings left of the nut: the note name with an invisible native picker over it */
-.tunecell,.stringtools{grid-column:1;position:sticky;left:0;z-index:3;background:var(--surface);display:flex;padding-left:4px}   /* 4px: room for the focus ring */
-.tunecell{align-items:center}
+.tunecell{grid-column:1;position:sticky;left:0;z-index:3;background:var(--surface);display:flex;align-items:center;padding-left:4px}   /* 4px: room for the focus ring */
 .tune{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:60px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:700 15px/1 var(--display);cursor:pointer}
 .tune::after{content:"";border:4px solid transparent;border-top-color:var(--muted);border-bottom:0}
 .tune select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;appearance:none}
 .tune:hover{border-color:var(--accent)}
 .tune:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-/* under the lowest string: "+" where the next string's tuning would be, "−" beside it */
-.stringtools{align-items:flex-start;gap:6px;padding-top:8px}
-.stringtools button{height:30px;padding:0;border-radius:8px;background:transparent;color:var(--ink);font:700 18px/1 var(--display);cursor:pointer}
-#addstring{width:60px;border:1px dashed var(--muted)}
-#dropstring{width:26px;border:1px solid var(--line);color:var(--muted)}
-.stringtools button:hover:enabled{border-color:var(--accent);color:var(--accent)}
-.stringtools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.stringtools button:disabled{opacity:.35;cursor:default}
 .fretno{padding-top:12px;text-align:center;font:500 12px/1 var(--mono);color:var(--muted)}
 
-/* the twelve note names */
-.answers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;max-width:1100px}
+/* the twelve note names, centred under the neck */
+.answers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;width:100%;max-width:1100px;margin-inline:auto}
 .answers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:700 20px/1.1 var(--display);cursor:pointer}
 .answers button small{font:400 12px/1 var(--mono);color:var(--muted)}
 .answers button:hover:enabled{border-color:var(--accent)}
@@ -145,11 +148,9 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 @media (max-width:560px){
   .card{padding:16px 14px}
   .answers button{min-height:50px;font-size:18px}
-  .board{--labw:88px;--fretmin:42px}
-  .tune,#addstring{width:50px}
+  .board,.board[data-frets="24"]{--labw:66px;--fretmin:42px}   /* frets stay wide enough to tap */
+  .tune{width:50px}
 }
-
-footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:80ch}
 </style>
 <style>html{scrollbar-gutter:stable}.sitenav{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:9px 16px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}.sitenav a{color:inherit;opacity:.6;text-decoration:none;white-space:nowrap}.sitenav a:hover,.sitenav a[aria-current]{opacity:1}.sitenav span{opacity:.35}</style>
 </head>
@@ -166,6 +167,14 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:80ch}
       <div class="seg" id="frets" role="group" aria-label="Number of frets">
         <button type="button" data-frets="12" aria-pressed="true">12</button>
         <button type="button" data-frets="24" aria-pressed="false">24</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="picklabel">Strings</span>
+      <div class="seg stepper" role="group" aria-label="Number of strings">
+        <button type="button" id="dropstring" aria-label="Remove the lowest string" title="Remove the lowest string">−</button>
+        <output id="stringcount" aria-live="polite">6</output>
+        <button type="button" id="addstring" aria-label="Add a lower string" title="Add a lower string">+</button>
       </div>
     </div>
     <div class="field">
@@ -210,8 +219,6 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:80ch}
     <div class="boardwrap" id="boardwrap"><div class="board" id="board"></div></div>
     <div class="answers" id="answers" role="group" aria-label="Note names"></div>
   </main>
-
-  <footer>The neck is drawn like tablature: nut on the left, highest string at the top, lowest at the bottom. Tap a tuning to change that string’s open note; the + under the lowest string adds another string below it. Open strings are never asked, since the tunings already show them.</footer>
 </div>
 <script type="module" src="./page.js"></script>
 </body>

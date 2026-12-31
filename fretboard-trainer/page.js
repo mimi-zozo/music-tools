@@ -45,6 +45,30 @@ choice('frets', 'frets', settings.frets, (v) => {
   settingsChanged();
 });
 
+// Strings: "+" puts one more under the lowest, "−" takes the lowest away.
+function showStrings() {
+  const count = settings.strings.length;
+  const add = $('addstring');
+  const drop = $('dropstring');
+  const held = document.activeElement;
+  $('stringcount').textContent = count;
+  add.disabled = count >= MAX_STRINGS;
+  drop.disabled = count <= MIN_STRINGS;
+  if (held === add && add.disabled) drop.focus();   // keep the keyboard on the control
+  if (held === drop && drop.disabled) add.focus();
+}
+$('addstring').addEventListener('click', () => {
+  if (settings.strings.length >= MAX_STRINGS) return;
+  settings.strings.unshift(lowerString(settings.strings));
+  stringsChanged(1);
+});
+$('dropstring').addEventListener('click', () => {
+  if (settings.strings.length <= MIN_STRINGS) return;
+  settings.strings.shift();
+  stringsChanged(-1);
+});
+showStrings();
+
 // The two kinds of question are switched on and off separately; the last one on stays on.
 const typeButtons = [...$('types').querySelectorAll('button')];
 const showTypes = () => typeButtons.forEach((b) => b.setAttribute('aria-pressed', settings.types.includes(b.dataset.type)));
@@ -80,18 +104,6 @@ function draw() {
       stringsChanged();
       board.focusTune(s);
     },
-    add() {
-      if (settings.strings.length >= MAX_STRINGS) return;
-      settings.strings.unshift(lowerString(settings.strings));
-      stringsChanged(1);
-      board.focusTool('add');
-    },
-    remove() {
-      if (settings.strings.length <= MIN_STRINGS) return;
-      settings.strings.shift();
-      stringsChanged(-1);
-      board.focusTool('remove');
-    },
     fret: tapFret,
   });
 }
@@ -99,6 +111,7 @@ function draw() {
 /** `shift`: how far the strings moved in the list, so a question can follow its string. */
 function stringsChanged(shift = 0) {
   save('fret-strings', packStrings(settings.strings));
+  showStrings();
   settingsChanged(shift);
 }
 
