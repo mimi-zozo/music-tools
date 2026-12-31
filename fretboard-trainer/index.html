@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Learn the notes on the guitar neck: name the note at a spot or find a note on a string, on 12 or 24 frets, with extra strings and any tuning.">
+<meta name="description" content="Learn the notes on the guitar neck: name the note at a spot or find a note on a string, on 12 or 24 frets, with extra strings and any tuning, as untimed practice or a three-lives game against the clock.">
 <title>Fretboard Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,8 @@
 /* Layout: a dark settings bar, then one card: the question, the neck, and twelve note names to
    answer with. The neck is a horizontal fretboard with the nut on the left and the lowest string
    at the bottom, each string's tuning on its left, and a "+" under the lowest string for adding
-   another. A question either marks a spot to be named or lights a string to be tapped. */
+   another. A question either marks a spot to be named or lights a string to be tapped. In the
+   game, three hearts, the score and a draining bar sit with the question. */
 :root{
   --bg:#E4E7EC; --surface:#F6F7F9; --ink:#14171C; --muted:#687080; --line:#C9CFD8;
   --accent:#0B7CA6; --accent-ink:#FFFFFF; --accent-soft:rgba(11,124,166,.14);
@@ -62,13 +63,24 @@ h1 small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);letter-s
 .checks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .checks button[aria-pressed="true"]::before{content:"✓";border-color:var(--accent-ink)}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:18px;min-width:0;scroll-margin-top:10px}
 
-/* the question, with the running count beside it and the verdict on the last answer under it */
+/* the question, with the running count (or the game's lives and score) beside it and the verdict
+   on the last answer under it */
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.lives{display:flex;gap:3px;font-size:24px;line-height:1;color:var(--bad)}
+.lives i{font-style:normal}
+.lives i.lost{color:var(--line)}
+.go{font:700 16px/1.2 var(--display);padding:10px 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* the game's clock: a bar that drains over the seconds allowed */
+.timer{height:6px;margin-top:-6px;border-radius:3px;background:var(--line);overflow:hidden}
+.timer i{display:block;width:100%;height:100%;border-radius:3px;background:var(--accent)}
 .eyebrow{display:block;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .top h2{font:700 clamp(26px,4.4vw,40px)/1.05 var(--display);margin:0;letter-spacing:-.02em}
-.tally{font:500 13px/1.3 var(--mono);color:var(--muted)}
+.tally,.score{font:500 13px/1.3 var(--mono);color:var(--muted)}
 .verdict{margin:-8px 0 0;min-height:1.6em;font-size:15px}
 .verdict.ok{color:var(--ok);font-weight:500}
 .verdict.bad{color:var(--bad)}
@@ -163,16 +175,37 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:80ch}
         <button type="button" data-type="find" aria-pressed="true">Find the note</button>
       </div>
     </div>
+    <div class="field">
+      <span class="picklabel">Mode</span>
+      <div class="seg" id="modes" role="group" aria-label="Mode">
+        <button type="button" data-mode="practice" aria-pressed="true">Practice</button>
+        <button type="button" data-mode="game" aria-pressed="false">Game</button>
+      </div>
+    </div>
+    <div class="field" id="secsfield" hidden>
+      <span class="picklabel">Seconds</span>
+      <div class="seg" id="secs" role="group" aria-label="Seconds to answer each question">
+        <button type="button" data-secs="3" aria-pressed="false">3</button>
+        <button type="button" data-secs="5" aria-pressed="true">5</button>
+        <button type="button" data-secs="10" aria-pressed="false">10</button>
+      </div>
+    </div>
   </div>
 
-  <main class="card">
+  <main class="card" id="card">
     <div class="top">
       <div aria-live="polite">
         <span class="eyebrow" id="eyebrow"></span>
         <h2 id="prompt"></h2>
       </div>
-      <span class="tally" id="tally"></span>
+      <div class="status">
+        <span class="tally" id="tally"></span>
+        <span class="lives" id="lives" role="img" aria-label="3 lives left" hidden><i>♥</i><i>♥</i><i>♥</i></span>
+        <span class="score" id="score" hidden></span>
+        <button type="button" class="go" id="go" hidden>Start</button>
+      </div>
     </div>
+    <div class="timer" id="timer" aria-hidden="true" hidden><i></i></div>
     <p class="verdict" id="verdict" role="status"></p>
     <div class="boardwrap" id="boardwrap"><div class="board" id="board"></div></div>
     <div class="answers" id="answers" role="group" aria-label="Note names"></div>

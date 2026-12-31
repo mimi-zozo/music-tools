@@ -126,14 +126,15 @@ export function drawBoard(root, strings, frets, on) {
     },
     /** Switch one string's frets off again, leaving its marks. */
     rest(s) { cells[s].forEach((c) => { c.disabled = true; }); },
-    /** Scroll a long neck sideways until this fret shows, clear of the tuning column. */
-    bring(s, fret) {
+    /** Scroll a long neck sideways until this fret shows, clear of the tuning column:
+     *  gliding there, or at once when `glide` is false or motion is to be kept down. */
+    bring(s, fret, glide = true) {
       if (wrap.scrollWidth <= wrap.clientWidth) return;
       const w = wrap.getBoundingClientRect();
       const c = cells[s][fret].getBoundingClientRect();
       const left = rows[s].firstElementChild.getBoundingClientRect().right;   // right edge of the tunings
       if (c.left >= left && c.right <= w.right) return;
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = !glide || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       wrap.scrollTo({ left: wrap.scrollLeft + (c.left + c.right) / 2 - (left + w.right) / 2, behavior: calm ? 'auto' : 'smooth' });
     },
     focusTune: (s) => selects[s] && selects[s].focus(),

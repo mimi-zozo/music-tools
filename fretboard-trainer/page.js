@@ -1,13 +1,17 @@
 // The fretboard trainer page: the settings, the neck they draw, and the questions asked on
 // it. Two kinds of question, either or both switched on: name the note at a marked spot,
-// or find a named note on a lit string. A wrong answer is marked and the question stays;
-// the right one moves on by itself after a moment.
+// or find a named note on a lit string.
+//
+// Practice has no clock: a wrong answer is marked and the question stays, and the right one
+// moves on by itself after a moment. The game gives three lives and a few seconds a
+// question: a wrong answer or the clock running out costs a life, shows the answer and
+// moves on, until the lives are gone.
 
 import { NOTES } from '../shared/keys.js';
 import { ensureAudio, stopAll, tone } from '../shared/audio.js';
 import { drawBoard } from './board.js';
 import {
-  FRET_CHOICES, QUESTION_TYPES, MIN_STRINGS, MAX_STRINGS,
+  FRET_CHOICES, QUESTION_TYPES, LIVES, SECONDS, MIN_STRINGS, MAX_STRINGS,
   standardStrings, nearest, lowerString, packStrings, unpackStrings,
   mod12, sharpName, bothNames, stringOrdinal, stringLabel, midiAt, fretsFor, deal, refit,
 } from './data.js';
@@ -23,6 +27,8 @@ const settings = {
   frets: FRET_CHOICES.includes(+saved('fret-frets')) ? +saved('fret-frets') : 12,
   strings: unpackStrings(saved('fret-strings')) || standardStrings(),   // lowest first
   types: savedTypes.length ? QUESTION_TYPES.filter((t) => savedTypes.includes(t)) : [...QUESTION_TYPES],
+  mode: saved('fret-mode') === 'game' ? 'game' : 'practice',
+  secs: SECONDS.includes(+saved('fret-secs')) ? +saved('fret-secs') : 5,
 };
 
 /** A row of buttons of which exactly one is pressed. */
@@ -51,6 +57,17 @@ typeButtons.forEach((b) => b.addEventListener('click', () => {
   settingsChanged();
 }));
 showTypes();
+
+choice('modes', 'mode', settings.mode, (v) => {
+  settings.mode = v;
+  save('fret-mode', v);
+  modeChanged();
+});
+choice('secs', 'secs', settings.secs, (v) => {
+  settings.secs = +v;
+  save('fret-secs', v);
+  settingsChanged();
+});
 
 /* ---------- the neck ---------- */
 
@@ -85,9 +102,11 @@ function stringsChanged(shift = 0) {
   settingsChanged(shift);
 }
 
-/** Redraw the neck for the new settings. The question in hand stays if it still can be asked. */
+/** Redraw the neck for the new settings. In practice the question in hand stays if it still
+ *  can be asked; a game goes back to its start, since the rules have changed under it. */
 function settingsChanged(shift = 0) {
   draw();
+  if (game) { readyGame(); return; }
   const kept = done ? null : refit(question, settings, shift);
   if (!kept) { ask(); return; }
   question = kept;
@@ -97,11 +116,13 @@ function settingsChanged(shift = 0) {
 /* ---------- questions ---------- */
 
 let question = null;   // what is being asked: see deal() in data.js
-let done = false;      // answered right; the next question is on its way
+let done = false;      // the question is over (answered, or lost in a game); the next is on its way
 let missed = false;    // a wrong answer has been given to this question
 let asked = 0;
 let firstTry = 0;
 let advance = null;    // the timer to the next question
+let game = null;       // { state: 'ready' | 'playing' | 'over', lives, score } while the game is on
+let clock = null;      // the timer that ends a game question
 
 function sound(midi) {
   stopAll();
@@ -133,7 +154,7 @@ function show() {
   noteButtons.forEach((b) => { b.disabled = !naming; b.classList.remove('wrong', 'right'); });
   if (naming) {
     board.dot(question.s, question.fret, 'ask', '?');
-    board.bring(question.s, question.fret);
+    board.bring(question.s, question.fret, !game);   // no gliding on the clock
     $('eyebrow').textContent = 'Name the note';
     $('prompt').textContent = 'Which note is this?';
   } else {
@@ -142,7 +163,22 @@ function show() {
     $('prompt').textContent = `Find ${bothNames(question.pc)} on the ${stringLabel(strings, question.s)}`;
   }
   say('', '');
-  $('tally').textContent = asked ? `${firstTry} of ${asked} right first time` : '';
+  status();
+}
+
+/** The counts beside the question: the practice tally, or the game's lives, score and button. */
+function status() {
+  $('tally').hidden = !!game;
+  $('lives').hidden = $('score').hidden = $('timer').hidden = $('secsfield').hidden = !game;
+  $('go').hidden = !game || game.state === 'playing';
+  if (!game) {
+    $('tally').textContent = asked ? `${firstTry} of ${asked} right first time` : '';
+    return;
+  }
+  [...$('lives').children].forEach((heart, i) => heart.classList.toggle('lost', i >= game.lives));
+  $('lives').setAttribute('aria-label', `${game.lives} ${game.lives === 1 ? 'life' : 'lives'} left`);
+  $('score').textContent = `Score ${game.score}`;
+  $('go').textContent = game.state === 'over' ? 'Play again' : 'Start';
 }
 
 function ask() {
@@ -151,30 +187,67 @@ function ask() {
   done = false;
   missed = false;
   show();
+  if (game) startClock();
+}
+
+/** The question is over: nothing on the neck or among the names can be pressed. */
+function close() {
+  done = true;
+  stopClock();
+  noteButtons.forEach((b) => { b.disabled = true; });
+  board.rest(question.s);
 }
 
 /** The question is answered: count it and move on after a moment. */
 function right(text) {
-  done = true;
-  asked += 1;
-  if (!missed) firstTry += 1;
-  noteButtons.forEach((b) => { b.disabled = true; });
-  board.rest(question.s);
+  close();
+  if (game) {
+    game.score += 1;
+  } else {
+    asked += 1;
+    if (!missed) firstTry += 1;
+  }
   say(text, 'ok');
-  $('tally').textContent = `${firstTry} of ${asked} right first time`;
-  advance = setTimeout(ask, 1000);
+  status();
+  advance = setTimeout(ask, game ? 700 : 1000);
+}
+
+/** In a game a wrong answer, or the clock running out, costs a life and ends the question:
+ *  the answer is shown, then the next question follows, or the end of the game. */
+function lose(text) {
+  const { strings, frets } = settings;
+  close();
+  game.lives -= 1;
+  if (question.type === 'name') {
+    board.dot(question.s, question.fret, 'ok', sharpName(question.pc));
+    noteButtons[question.pc].classList.add('right');
+  } else {
+    fretsFor(strings, question.s, question.pc, frets).forEach((f) => board.dot(question.s, f, 'ok', sharpName(question.pc)));
+  }
+  say(text, 'bad');
+  status();
+  advance = setTimeout(game.lives > 0 ? ask : endGame, 1500);
+}
+
+/** "It is F♯ / G♭." for a spot, "F♯ / G♭ is at fret 2." (or "frets 2 and 14") for a note to find. */
+function answer() {
+  const name = bothNames(question.pc);
+  if (question.type === 'name') return `It is ${name}.`;
+  const at = fretsFor(settings.strings, question.s, question.pc, settings.frets);
+  return `${name} is at fret${at.length > 1 ? 's' : ''} ${at.join(' and ')}.`;
 }
 
 /** A note name was picked for the marked spot. A wrong name sounds, near the spot's own pitch,
  *  and is struck out; it can be pressed again to hear it. */
 function pickName(pc, b) {
-  if (question.type !== 'name' || done) return;
+  if (!question || question.type !== 'name' || done) return;
   const spot = midiAt(settings.strings, question.s, question.fret);
   if (pc !== question.pc) {
     missed = true;
     b.classList.add('wrong');
     sound(nearest(spot, pc));
-    say(`Not ${bothNames(pc)}. Try again.`, 'bad');
+    if (game) lose(`Not ${bothNames(pc)}. ${answer()}`);
+    else say(`Not ${bothNames(pc)}. Try again.`, 'bad');
     return;
   }
   b.classList.add('right');
@@ -186,18 +259,88 @@ function pickName(pc, b) {
 /** A fret was tapped on the lit string. Every tap sounds; a wrong fret is marked with the note
  *  it really is, the right one with every place the note falls on that string. */
 function tapFret(s, fret) {
-  if (question.type !== 'find' || done || s !== question.s) return;
+  if (!question || question.type !== 'find' || done || s !== question.s) return;
   const midi = midiAt(settings.strings, s, fret);
   sound(midi);
   if (mod12(midi) !== question.pc) {
     missed = true;
     board.dot(s, fret, 'bad', sharpName(midi));
-    say(`That is ${bothNames(midi)}. Try again.`, 'bad');
+    if (game) lose(`That is ${bothNames(midi)}. ${answer()}`);
+    else say(`That is ${bothNames(midi)}. Try again.`, 'bad');
     return;
   }
   fretsFor(settings.strings, s, question.pc, settings.frets).forEach((f) => board.dot(s, f, 'ok', sharpName(midi)));
   right(`Yes, ${bothNames(midi)} at fret ${fret}.`);
 }
 
+/* ---------- the game: three lives, a few seconds a question ---------- */
+
+/** Start the bar draining and the clock that ends the question when it is empty. */
+function startClock() {
+  const bar = $('timer').firstElementChild;
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  void bar.offsetWidth;   // let the full bar land before it starts to drain
+  bar.style.transition = `width ${settings.secs}s linear`;
+  bar.style.width = '0%';
+  clock = setTimeout(() => lose(`Time’s up. ${answer()}`), settings.secs * 1000);
+}
+
+/** Stop the clock, if it is running, and leave the bar where it has got to. */
+function stopClock() {
+  if (clock === null) return;
+  clearTimeout(clock);
+  clock = null;
+  const bar = $('timer').firstElementChild;
+  const width = getComputedStyle(bar).width;
+  bar.style.transition = 'none';
+  bar.style.width = width;
+}
+
+/** The game, waiting for Start: a clear neck and a full set of lives. */
+function readyGame() {
+  clearTimeout(advance);
+  stopClock();
+  game = { state: 'ready', lives: LIVES, score: 0 };
+  question = null;
+  done = false;
+  board.clear();
+  $('answers').hidden = !settings.types.includes('name');
+  noteButtons.forEach((b) => { b.disabled = true; b.classList.remove('wrong', 'right'); });
+  $('timer').firstElementChild.style.width = '100%';
+  $('eyebrow').textContent = 'Game';
+  $('prompt').textContent = `${LIVES} lives, ${settings.secs} seconds a note`;
+  say('', '');
+  status();
+}
+
+function startGame() {
+  game = { state: 'playing', lives: LIVES, score: 0 };
+  ask();
+  // On a small screen the neck can sit below the settings. The clock is already running, so
+  // jump the question, the neck and the note names into view rather than leave them to be found.
+  const card = $('card').getBoundingClientRect();
+  if (card.top < 0 || card.bottom > window.innerHeight) $('card').scrollIntoView({ block: 'start' });
+}
+
+/** Out of lives. The last answer stays on the neck under the score. */
+function endGame() {
+  game.state = 'over';
+  $('eyebrow').textContent = 'Game over';
+  $('prompt').textContent = `You got ${game.score} right`;
+  status();
+  $('go').focus();
+}
+
+$('go').addEventListener('click', startGame);
+
+function modeChanged() {
+  if (settings.mode === 'game') { readyGame(); return; }
+  clearTimeout(advance);
+  stopClock();
+  game = null;
+  ask();
+}
+
 draw();
-ask();
+if (settings.mode === 'game') readyGame(); else ask();

@@ -14,6 +14,9 @@ export const MAX_STRINGS = 9;
 export const FRET_CHOICES = [12, 24];
 /** The two kinds of question: name the note at a marked spot, or find a named note on a string. */
 export const QUESTION_TYPES = ['name', 'find'];
+/** The game: this many lives, and one of these many seconds to answer each question. */
+export const LIVES = 3;
+export const SECONDS = [3, 5, 10];
 export const SINGLE_INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
 export const DOUBLE_INLAYS = [12, 24];
 
