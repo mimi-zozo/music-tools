@@ -27,6 +27,7 @@ Two modes. *Learn* draws the circle as an SVG: major keys on the outer cog, rela
 
 ```
 index.html                  landing page
+serve.py                    local server with browser caching off
 shared/
   audio.js                  the synth both tools use
   keys.js                   the twelve keys and chromatic note names
@@ -61,10 +62,12 @@ circle-of-fifths/
 The pages use ES modules, so they need to be served over HTTP rather than opened from the file system:
 
 ```
-python3 -m http.server 8000
+python3 serve.py
 ```
 
-then open <http://localhost:8000/>.
+then open <http://localhost:8000/>. Give a number for another port: `python3 serve.py 8080`.
+
+`serve.py` is `python3 -m http.server` with browser caching switched off. With the plain server a browser keeps old copies of the scripts, and a reload after an edit can show the new page running old code, such as a new button that does nothing. If a page ever looks half-updated, a hard reload (Cmd+Shift+R) clears it.
 
 ## Credits
 
